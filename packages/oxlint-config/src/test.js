@@ -16,7 +16,12 @@ export default {
           {
             pattern: '.*\\.spec\\.[jt]sx?$'
           }
-        ]
+        ],
+        // The plugin brings its correctness rules along, and these two only make noise:
+        // a mock takes its type from where it goes, and a test may check that nothing throws
+        // or check only types, out of reach of `expect`
+        'vitest/require-mock-type-parameters': 'off',
+        'vitest/expect-expect': 'off'
       }
     },
     {
