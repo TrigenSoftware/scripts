@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
 
+## [12.4.1](https://github.com/TrigenSoftware/scripts/compare/v12.4.0...v12.4.1) (2026-12-02)
+
+### Bug Fixes
+
+* **oxlint-config:** disable `vitest/require-mock-type-parameters` and `vitest/expect-expect` rules in tests ([c7b597a](https://github.com/TrigenSoftware/scripts/commit/c7b597a953762353185c634d00687082c4c3d840))
+
 ## [12.4.0](https://github.com/TrigenSoftware/scripts/compare/v12.3.0...v12.4.0) (2026-11-26)
 
 ### Features
