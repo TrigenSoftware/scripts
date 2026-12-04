@@ -11,7 +11,7 @@
 [node]: https://img.shields.io/node/v/%40trigen/browserslist-config.svg
 [node-url]: https://nodejs.org
 
-[size]: https://packagephobia.com/badge?p=@trigen/browserslist-config
+[size]: https://badgen.net/packagephobia/install/@trigen/browserslist-config
 [size-url]: https://packagephobia.com/result?p=@trigen/browserslist-config
 
 [build]: https://img.shields.io/github/actions/workflow/status/TrigenSoftware/scripts/tests.yml?branch=main

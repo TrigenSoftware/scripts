@@ -2,7 +2,6 @@
 
 [![NPM version][npm]][npm-url]
 [![Node version][node]][node-url]
-[![Dependencies status][deps]][deps-url]
 [![Install size][size]][size-url]
 [![Build status][build]][build-url]
 
@@ -12,10 +11,7 @@
 [node]: https://img.shields.io/node/v/%40trigen/oxlint.svg
 [node-url]: https://nodejs.org
 
-[deps]: https://img.shields.io/librariesio/release/npm/@trigen/oxlint
-[deps-url]: https://libraries.io/npm/@trigen%2Foxlint
-
-[size]: https://packagephobia.com/badge?p=@trigen/oxlint
+[size]: https://badgen.net/packagephobia/install/@trigen/oxlint
 [size-url]: https://packagephobia.com/result?p=@trigen/oxlint
 
 [build]: https://img.shields.io/github/actions/workflow/status/TrigenSoftware/scripts/tests.yml?branch=main

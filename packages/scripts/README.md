@@ -2,7 +2,6 @@
 
 [![NPM version][npm]][npm-url]
 [![Node version][node]][node-url]
-[![Dependencies status][deps]][deps-url]
 [![Install size][size]][size-url]
 [![Build status][build]][build-url]
 
@@ -12,10 +11,7 @@
 [node]: https://img.shields.io/node/v/%40trigen/scripts.svg
 [node-url]: https://nodejs.org
 
-[deps]: https://img.shields.io/librariesio/release/npm/@trigen/scripts
-[deps-url]: https://libraries.io/npm/@trigen%2Fscripts
-
-[size]: https://packagephobia.com/badge?p=@trigen/scripts
+[size]: https://badgen.net/packagephobia/install/@trigen/scripts
 [size-url]: https://packagephobia.com/result?p=@trigen/scripts
 
 [build]: https://img.shields.io/github/actions/workflow/status/TrigenSoftware/scripts/tests.yml?branch=main

@@ -2,7 +2,6 @@
 
 [![NPM version][npm]][npm-url]
 [![Node version][node]][node-url]
-[![Dependencies status][deps]][deps-url]
 [![Install size][size]][size-url]
 [![Build status][build]][build-url]
 
@@ -12,10 +11,7 @@
 [node]: https://img.shields.io/node/v/%40trigen/stylelint-config.svg
 [node-url]: https://nodejs.org
 
-[deps]: https://img.shields.io/librariesio/release/npm/@trigen/stylelint-config
-[deps-url]: https://libraries.io/npm/@trigen%2Fstylelint-config
-
-[size]: https://packagephobia.com/badge?p=@trigen/stylelint-config
+[size]: https://badgen.net/packagephobia/install/@trigen/stylelint-config
 [size-url]: https://packagephobia.com/result?p=@trigen/stylelint-config
 
 [build]: https://img.shields.io/github/actions/workflow/status/TrigenSoftware/scripts/tests.yml?branch=main

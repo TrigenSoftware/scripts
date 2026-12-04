@@ -2,7 +2,6 @@
 
 [![NPM version][npm]][npm-url]
 [![Node version][node]][node-url]
-[![Dependencies status][deps]][deps-url]
 [![Install size][size]][size-url]
 [![Build status][build]][build-url]
 
@@ -12,10 +11,7 @@
 [node]: https://img.shields.io/node/v/%40trigen/npm-package-json-lint-config.svg
 [node-url]: https://nodejs.org
 
-[deps]: https://img.shields.io/librariesio/release/npm/@trigen/npm-package-json-lint-config
-[deps-url]: https://libraries.io/npm/@trigen%2Fnpm-package-json-lint-config
-
-[size]: https://packagephobia.com/badge?p=@trigen/npm-package-json-lint-config
+[size]: https://badgen.net/packagephobia/install/@trigen/npm-package-json-lint-config
 [size-url]: https://packagephobia.com/result?p=@trigen/npm-package-json-lint-config
 
 [build]: https://img.shields.io/github/actions/workflow/status/TrigenSoftware/scripts/tests.yml?branch=main
