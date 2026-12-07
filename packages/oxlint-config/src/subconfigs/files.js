@@ -8,7 +8,11 @@ export const dtsFiles = ['**/*.d.{c,m,}ts']
 
 export const moduleFiles = ['**/*.m{js,ts}']
 
-export const testFiles = ['**/*.{spec,mock}.{js,ts}{x,}']
+export const specFiles = ['**/*.spec.{js,ts}{x,}']
+
+export const mockFiles = ['**/*.mock.{js,ts}{x,}']
+
+export const testFiles = [...specFiles, ...mockFiles]
 
 export const storiesFiles = ['**/*.stories.{js,ts}{x,}', '.storybook/**/*']
 
