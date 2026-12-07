@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
 
+## [12.4.2](https://github.com/TrigenSoftware/scripts/compare/v12.4.1...v12.4.2) (2026-12-07)
+
+### Bug Fixes
+
+* **oxlint-config:** skip vitest rules in mock files ([#237](https://github.com/TrigenSoftware/scripts/issues/237)) ([198d603](https://github.com/TrigenSoftware/scripts/commit/198d6034e91af005c8e71da30450ea993fcf7958))
+
 ## [12.4.1](https://github.com/TrigenSoftware/scripts/compare/v12.4.0...v12.4.1) (2026-12-02)
 
 ### Bug Fixes
