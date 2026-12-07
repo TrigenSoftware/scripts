@@ -2,13 +2,19 @@
  * Test override
  */
 
-import { testFiles } from './subconfigs/files.js'
+import {
+  testFiles,
+  specFiles,
+  mockFiles,
+  not
+} from './subconfigs/files.js'
 
 export default {
   overrides: [
     {
-      // Tests live in `*.spec.*` files beside their code, never in `*.test.*` ones
-      files: ['**/*'],
+      // Tests live in `*.spec.*` files beside their code, never in `*.test.*` ones.
+      // Mocks are helpers, not tests, so Vitest rules skip them
+      files: not(mockFiles),
       plugins: ['vitest'],
       rules: {
         'vitest/consistent-test-filename': [
@@ -29,7 +35,7 @@ export default {
       env: {
         vitest: true
       },
-      plugins: ['typescript', 'vitest'],
+      plugins: ['typescript'],
       jsPlugins: ['@trigen/oxlint-config/plugin'],
       rules: {
         'eslint/max-classes-per-file': 'off',
@@ -52,7 +58,16 @@ export default {
         'eslint/no-useless-assignment': 'off',
         'eslint/no-empty-function': 'off',
         'trigen/naming-convention': 'off',
-        'trigen/func-style': 'off',
+        'trigen/func-style': 'off'
+
+        // Unsupported by Oxlint
+        // 'eslint/camelcase': 'off',
+      }
+    },
+    {
+      files: specFiles,
+      plugins: ['vitest'],
+      rules: {
         'vitest/consistent-test-it': [
           'error',
           {
@@ -80,9 +95,6 @@ export default {
             }
           }
         ]
-
-        // Unsupported by Oxlint
-        // 'eslint/camelcase': 'off',
       }
     }
   ]
