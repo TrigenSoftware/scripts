@@ -47,7 +47,7 @@ In this order of preference:
 ## Where things stand
 
 - A refusal and a form's success stand under its actions, so the pressed button, which is the retry, holds. In a dialog, whose actions stand in its foot, the message stands at the body's end and the dialog grows round it: that move follows the person's own press.
-- A field's message stands in its hint's place, so a field that can fail carries a hint. A check that would move the button between its press and its release does not run on blur.
+- A field's message stands in its hint's place. A field whose message would move an action, one below it or a dialog's foot, carries a hint: the check as focus leaves the field runs before a press on that action is released, and a button moved from under the pointer takes no click. A field with no action to move may take its message into the flow under it.
 - A control takes the width of what it shows as its words change, such as Save and Saving…: a move to the side costs little beside a move down. What must not change is the number of rows a wrapping group takes: where changing words could wrap a row, the main action takes a row of its own.
 - A list's end holds the wait for the next page, a failure with Try again, or the last word.
 - A dialog that changes with what is chosen in it, its steps or its types, keeps one height.

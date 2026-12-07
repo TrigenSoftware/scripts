@@ -77,12 +77,13 @@ Checked in real browsers and devices:
 
 ## Validation and refusal
 
-- **A field's message stands in its hint's place,** so a field that can fail carries a hint, and the message takes over its line.
+- **A field is checked as focus leaves it and as the form is sent,** as the established form libraries and the usability research (Baymard, NN/g) do: a mistake is told once the person is done with the field, never while they type, and a change of the field drops its message until the next check. Focus that moves between the parts of one control, as from an input to its button, does not leave it.
+- **A field's message takes its hint's place,** so it moves nothing as it comes. A field whose message would move an action carries a hint, whether the action stands below it or in a dialog's foot that moves as the dialog grows: a press on the action takes focus from the field, the check runs before the press is released, and a button moved from under the pointer takes no click. Elsewhere a hint stands only where it has something to say, and a field without one takes its message into the flow under it.
 - **A new password's unmet rules** mark themselves in the field's checklist of rules, with `aria-invalid` on the field and no message under it.
-- **The server's refusal of a value stands under the form's actions,** where the retry is. Every field it concerns takes `aria-invalid` and points to it with `aria-describedby`; when the refusal cannot say which field, such as a wrong email or password, both fields do. The marks last until the next attempt.
+- **A refusal of one field's value,** which only the server knows, such as a name already taken, is that field's error: its message, its `aria-invalid`, gone as the field changes or is checked again.
+- **A refusal no single field owns,** such as a wrong email or password, a limit or a failure, is the form's: it stands under the form's actions, where the retry is, and marks no field.
 - **A refusal repeated is a new alert:** key the alert on the attempt, so it mounts again and is announced again.
-- **No check runs on blur** that could move the button between its press and its release: a form checks on submit, and moves nothing above the button when it does.
-- **After a failed submit,** focus goes to the first invalid field, with its text selected.
+- **After a failed submit,** focus goes to the first invalid field.
 
 ## Files
 
