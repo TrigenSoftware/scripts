@@ -154,16 +154,17 @@ A domain folder:
 
 ```
 services/garden/
-  index.ts           — export * from './garden', './types' and './schemas' (never the mock)
+  index.ts           — export * from './garden', './types', './schemas' and './validators' (never the mock)
   garden.ts          — GardenService: one method per endpoint; throws GardenError codes
   types.ts           — RawGarden (wire shape), Garden (domain shape), GardenParams, GardenError
   schemas.ts         — RawGardenSchema: what an answer is checked by, where the app checks it
+  validators.ts      — gardenLink(), gardenUserUnique(): the rules of a domain's value that a form checks
   adapters.ts        — unpackGarden(raw) / packGarden(params) — the only place that knows both shapes
   garden.mock.ts     — seed(db) + routes(app, db) for the mock API
   adapters.spec.ts   — tests for adapters and other pure logic
 ```
 
-- The folder names the domain, so a file beside the service is named by what it holds: `types.ts`, `schemas.ts`, `adapters.ts`, never `garden.types.ts`. The service itself keeps the domain's name, `garden.ts`, and the mock its `.mock` suffix, which tools and globs match (`*.mock.ts`).
+- The folder names the domain, so a file beside the service is named by what it holds: `types.ts`, `schemas.ts`, `adapters.ts`, `validators.ts`, never `garden.types.ts`. The service itself keeps the domain's name, `garden.ts`, and the mock its `.mock` suffix, which tools and globs match (`*.mock.ts`).
 - Error codes are a `const` object of string constants; the service throws `new Error(GardenError.NotFound, await causeFromResponse(response))`. UI maps codes to messages, never reads `error.message` as copy.
 - A service that needs another's failure under its own code catches it where it calls, in a plain `try`/`catch`, and throws its own `Error` with the caught one as its `cause`. A code is never handed down as a parameter to be thrown further in. The codes live in the service's `types.ts`, and a predicate such as `isUnauthorized` reads the causes to their end.
 - `Raw*` types mirror the wire format; everything above `services` sees only domain types. Where the app checks its answers with a schema library (Valibot, Zod), every schema of the domain lives in `schemas.ts`, and `types.ts` infers the `Raw*` type from it through a type import (`type RawGarden = v.InferOutput<typeof RawGardenSchema>`), so `types.ts` stays types and error codes.
@@ -291,5 +292,5 @@ pages/
 
 - Keep layers flat. Cross-cutting code goes to `<layer>/shared/<domain>.ts`, not to nested feature folders.
 - Sub-components and variants stay inside their block (`Block/Part.tsx`, `Block/types/`) while they are pieces of its job; one becomes a block of its own when it is a job of its own, a feature a screen shows by itself, not when a second consumer appears.
-- A domain service that outgrows one file splits into files beside it in its folder, named by what they hold (`types.ts`, `schemas.ts`, `adapters.ts`, `garden.mock.ts`), not into sub-folders.
+- A domain service that outgrows one file splits into files beside it in its folder, named by what they hold (`types.ts`, `schemas.ts`, `adapters.ts`, `validators.ts`, `garden.mock.ts`), not into sub-folders.
 - When a layer stops fitting on one screen, that is the signal the app has outgrown this structure and layers need slicing by domain — out of scope here.
