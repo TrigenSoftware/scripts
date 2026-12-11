@@ -55,6 +55,7 @@ Scripts and configs for TrigenSoftware's projects.
 
 - [`project`](skills/project/SKILL.md)
 - [`flat-layers-design`](skills/flat-layers-design/SKILL.md)
+- [`code-design`](skills/code-design/SKILL.md)
 - [`design-system`](skills/design-system/SKILL.md)
 - [`layout-stability`](skills/layout-stability/SKILL.md)
 - [`native-overlays`](skills/native-overlays/SKILL.md)
