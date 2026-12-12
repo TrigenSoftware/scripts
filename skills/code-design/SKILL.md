@@ -45,6 +45,7 @@ Every unit is one, some more and some less. The degree says how strict the bound
 - A consumer walks, parses or builds a unit's data format.
 - A consumer names a unit's internals: node types, attribute names, private classes, wire fields.
 - The next consumer of the unit would write the same code.
+- A function in a unit's file names nothing of the unit: it is general, and stands too low.
 - A unit lost a prop, a callback or an event, and its job turned up in a consumer.
 - Two units depend on each other in a circle, through their imports or through what each reads of the other as it runs, as a root layout's head tags that read the page's title, while the title is worked out from the head tags.
 
@@ -54,16 +55,33 @@ A standard API is called where it is needed, as it is. A helper of one's own ear
 
 - **Without it every call would repeat the same lines,** as `throw await apiErrorFromResponse(response)` saves each request from building its error by hand.
 - **It changes the behaviour:** a default, a check or a retry that the standard call lacks.
-- **It is a unit's API over its own data,** placed as the next section says.
+- **It is a unit's API over its own data,** placed as A unit's own helper says.
 
 A helper that only renames a standard call, or glues together what a standard API builds, is one more thing to read and fixes nothing: `withNext(path, next)`, which appended `?next=` to a path, gave way to `` `${path}?${new URLSearchParams({ next })}` `` written where the link is built.
 
 ## Where the helper goes
 
+The more general a helper, the higher it goes. What it knows sets its level, and its name, its types and its body show what that is:
+
+| A helper that knows | Goes to | For example |
+|---------------------|---------|-------------|
+| one unit's data, or does a part of its job | the unit: a file of its own in the unit's folder | `getMonthGrid(month)`, the days a date picker shows for a month |
+| what the units of a group have in common: a contract, a format, a library they are built on | the group: the shared folder of the UI kit, the services or the stores (the `flat-layers-design` skill) | `parseApiDate(value)`, a date in the format every service gets from the API |
+| nothing of the project, only objects, lists, text, numbers and dates | the whole project: its top-level utils, a file per topic | `isObject(value)`, `clamp(value, min, max)`, `chunk(items, size)` |
+
+How many places call it today decides nothing. `isObject(value)` goes to the top at once, even while two services alone call it. The services' shared folder would be better than a copy in each, and still wrong: nothing in the helper is about services, and any unit may need it next.
+
+- **Popular is not general.** `formatPrice(price)`, which every page calls, knows the product's currency and rounding, so it stays with the unit that owns prices.
+- **Half general is two helpers.** The general half goes up, named and typed in general words, and the unit keeps the rest and calls it: a date picker's `getMonthGrid(month)` lists the days and cuts them into weeks with the top-level `chunk(days, 7)`, not with a `splitIntoWeeks(days)` of its own.
+
+A general helper left in a unit's file is as good as missing: nobody looks for a `clamp` in a tooltip's file, so the next unit that needs one writes its own.
+
+## A unit's own helper
+
 - **Beside the unit, exported from its entry point:** the unit's API stands in one place, and a consumer imports from it as from a package.
 - **Where it costs a consumer nothing else:** a pure helper over a unit's data stays out of the module that loads the unit's heavy runtime, so a consumer pays for the helper alone (the `tree-shaking` skill). A lazily loaded component's helpers stand in a light module that its wrapper re-exports.
 - **Typed by the unit's own types:** it takes the unit's values, returns plain ones, and knows no consumer's types.
-- **Named by what it does with the unit's data,** never by a consumer's use: `extractContentImages`, not `noteRemovedPhotos`.
+- **Named by what it does with the unit's data,** never by a consumer's use: `extractContentImages`, not `formRemovedPhotos`.
 
 A rich-text editor and a form that keeps the photos of its text:
 
