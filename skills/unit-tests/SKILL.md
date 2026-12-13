@@ -1,6 +1,6 @@
 ---
 name: unit-tests
-description: Conventions for unit tests in Trigen-style repositories with Vitest. Apply when writing, editing or reviewing unit tests.
+description: Conventions for unit tests in Trigen-style repositories with Vitest. Apply when writing, editing or reviewing unit tests, and when a change adds logic or fixes a bug.
 license: MIT
 compatibility:
   - Claude Code
