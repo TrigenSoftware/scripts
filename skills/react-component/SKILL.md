@@ -27,11 +27,11 @@ metadata:
 
 # React Component
 
-Use the `ui-component` skill as the base — it holds the framework-agnostic HTML, CSS, and UX/a11y rules. This skill only adds React-specific rules on top.
+This skill only adds React-specific rules on top of `ui-component`, which holds the framework-agnostic HTML, CSS and UX/a11y rules.
 
 ## Component types
 
-- **Simple UI components (UI kit).** Must not contain business logic, analytics collection, or hardcoded text (labels etc. are passed in from outside). Compound components expose their parts as subcomponents, not props:
+- **Simple UI components (UI kit).** No business logic, analytics or hardcoded text: labels etc. come from outside. Compound components expose their parts as subcomponents, not props:
 
   ```jsx
   // not
@@ -44,7 +44,7 @@ Use the `ui-component` skill as the base — it holds the framework-agnostic HTM
   ```
 
 - **Business-logic blocks.** Compose simple UI components and stores into minimal blocks of business logic; may collect analytics, contain text, etc.
-- **Pages.** Compose components of the two types above; may contain business logic, analytics, text, etc.
+- **Pages.** Compose the two types above; may contain business logic, analytics, text, etc.
 
 ## Folder structure
 
@@ -60,7 +60,7 @@ Use the `ui-component` skill as the base — it holds the framework-agnostic HTM
   skeleton.tsx                — the component's skeleton, its shape while it or its data loads (optional)
 ```
 
-A hook lives in a `.jsx` or `.tsx` file, in a `hooks.ts`, or in a file of a `hooks/` folder, wherever that file or folder stands: `uikit/hooks.ts`, `blocks/shared/hooks.ts`, `blocks/shared/hooks/garden.ts`. The linter's rules of hooks and React Compiler's rules find hooks by these files, so a hook in any other module goes unchecked.
+A hook lives in a `.jsx` or `.tsx` file, in a `hooks.ts`, or in a file of a `hooks/` folder, wherever that stands: `uikit/hooks.ts`, `blocks/shared/hooks.ts`, `blocks/shared/hooks/garden.ts`. The linter's rules of hooks and React Compiler's rules find hooks by these files, so a hook in any other module goes unchecked.
 
 ## Reference component
 
@@ -139,7 +139,7 @@ export const Primary: Story = {
 
 ## Loadable components
 
-When a component pulls in a heavy dependency (a rich-text editor, a chart library, a syntax highlighter etc.), add a `loadable.tsx` next to it — a wrapper that loads the component lazily via `lazy` + `Suspense`, so the dependency stays out of the main bundle:
+A component that pulls in a heavy dependency (a rich-text editor, a chart library, a syntax highlighter) gets a `loadable.tsx` next to it, a wrapper that loads it via `lazy` + `Suspense`, so the dependency stays out of the main bundle:
 
 ```tsx
 // loadable.tsx
@@ -163,15 +163,15 @@ export function MDXEditor(props: MDXEditorProps) {
 }
 ```
 
-The wrapper keeps the original component name and props and adds none. It draws the component's own skeleton from the `skeleton.tsx` beside it, the shape of what is coming: no `fallback` prop, and never `fallback={null}`, which leaves a hole that fills in late.
+The wrapper keeps the original component name and props and adds none. It draws the component's own skeleton from the `skeleton.tsx` beside it: no `fallback` prop, and never `fallback={null}`, which leaves a hole that fills in late.
 
 ## Skeletons
 
-A component's shape while it or its data loads is its skeleton, named with the `Skeleton` suffix, never `Loading`: `MDXEditorSkeleton`, `FormSkeleton`. `Loading` names a state, as a `Loading` story or a `LoadingButton` does, not a shape. Every skeleton of a folder lives in the `skeleton.tsx` beside the component it draws: a compound's parts (`FormSkeleton`, `FormSectionSkeleton`, `FormGroupSkeleton`), a block's sections, a page's own skeleton and the parts only that page draws.
+A component's shape while it or its data loads is its skeleton, named with the `Skeleton` suffix: `MDXEditorSkeleton`, `FormSkeleton`. `Loading` names a state, as a `Loading` story or a `LoadingButton` does, never a shape. Every skeleton of a folder lives in the `skeleton.tsx` beside the component it draws: a compound's parts (`FormSkeleton`, `FormSectionSkeleton`, `FormGroupSkeleton`), a block's sections, a page's own skeleton and the parts only that page draws.
 
-A skeleton draws no words: it is all in grey. A waiting state that keeps something real, such as its way back, a status's words or a label, is the component's own state and stays in the component's file, as no code-wait shape could draw those words; only an all-grey shape is a skeleton.
+A skeleton is all in grey and draws no words. A waiting state that keeps something real, such as its way back, a status's words or a label, is the component's own state and stays in the component's file.
 
-`skeleton.tsx` is an opt-in entry point, as `loadable.tsx` is: import it by its path, never re-export it from `index.ts`:
+`skeleton.tsx` is an opt-in entry point, as `loadable.tsx` is: import it by its path, never re-export it from `index.ts`. A skeleton lands in the main chunk, and through `index.ts` it would bring the component it stands in for there too:
 
 ```tsx
 // not
@@ -185,18 +185,16 @@ import { Form } from '~/uikit/Form'
 import { FormSkeleton } from '~/uikit/Form/skeleton'
 ```
 
-A skeleton stands in while code loads, as a `loadable.tsx` fallback or as a route's shape while its page's chunk comes, so it lands in the main chunk. Through `index.ts` it would bring the component it stands in for into that chunk too, with everything the component imports.
-
-A component that is a shape and nothing else, such as the frame every route's skeleton stands in, is an ordinary component named `<Name>Skeleton`, in a folder of its own with the usual files: `skeleton.tsx` is for the skeletons of another component.
+A component that is a shape and nothing else, such as the frame every route's skeleton stands in, is an ordinary component named `<Name>Skeleton`, in a folder of its own with the usual files.
 
 ## Component anatomy
 
 Keep a fixed order of sections in the component function body:
 
-1. **Declarations** — `const`/`let`: derived values, state, refs, memoized callbacks.
-2. **Effects** — `useEffect`/`useLayoutEffect` and custom effect hooks (`useInterval`, `useClickOutside`, …).
-3. **Conditional renders** — early `return`s for special states.
-4. **Default render** — the final `return`.
+1. **Declarations:** `const`/`let`, derived values, state, refs, memoized callbacks.
+2. **Effects:** `useEffect`/`useLayoutEffect` and custom effect hooks (`useInterval`, `useClickOutside`).
+3. **Conditional renders:** early `return`s for special states.
+4. **Default render:** the final `return`.
 
 ```tsx
 export function Discount({ value, expired }: DiscountProps) {
@@ -223,7 +221,7 @@ export function Discount({ value, expired }: DiscountProps) {
 }
 ```
 
-The one exception: a value that reads what an early `return` narrowed, such as a record past `if (!report)`, is declared after that `return`, right before the render that uses it. Declared above, it would need a guard of its own for a state that never reads it. Everything else, hooks always, stands above the first `return`.
+The one exception: a value that reads what an early `return` narrowed, such as a record past `if (!report)`, is declared after that `return`, right before the render that uses it. Everything else, hooks always, stands above the first `return`.
 
 ```tsx
 export function ReportTitle({ className }: ReportTitleProps) {
@@ -240,26 +238,24 @@ export function ReportTitle({ className }: ReportTitleProps) {
 }
 ```
 
-Name event handlers in the `on*` form, never `handle*`: `onCloseCallback`, `onClickCallback` for `useCallback`-wrapped handlers inside the component, `onSomeButtonClick` for handlers extracted to module scope — not `handleClose`/`handleClick`.
+Name event handlers in the `on*` form, never `handle*`: `onCloseCallback`, `onClickCallback` for `useCallback`-wrapped handlers inside the component, `onSomeButtonClick` for handlers extracted to module scope.
 
 ## With server rendering
 
-The `ui-component` skill has the rules (Server rendering). In React:
-
-- Ids come from `useId`, never a counter or `Math.random`. A value from outside React is read with `useSyncExternalStore` and its server snapshot. `suppressHydrationWarning` goes only where a head script sets attributes before hydration (the `css-light-dark` skill).
+The rules are in `ui-component` (Server rendering). In React ids come from `useId`, never a counter or `Math.random`. A value from outside React is read with `useSyncExternalStore` and its server snapshot. `suppressHydrationWarning` goes only where a head script sets attributes before hydration (the `css-light-dark` skill).
 
 ## With React Compiler
 
-A project that builds with React Compiler memoizes nothing by hand: the compiler memoizes components and hooks as it builds them. There the rules above change:
+In a project that builds with React Compiler the rules above change:
 
-- No `useMemo`, `useCallback` or `memo`. A handler or a derived value is written plainly, `const onCloseCallback = () => setShow(false)`, and stays the same between renders while what it reads does. Handlers keep their `on*Callback` names.
+- No `useMemo`, `useCallback` or `memo`. A handler or a derived value is written plainly, `const onCloseCallback = () => setShow(false)`. Handlers keep their `on*Callback` names.
 - A type a `useMemo<T>` gave a value stays on its variable: `const items: Item[] = …`.
 - What the compiler cannot prove safe it leaves as written. Turn on its diagnostics, `compiler: { reportDiagnostics: true }` in `@vitejs/plugin-react` or a `logger` in the Babel plugin, to see which component stayed uncompiled and why. A component whose handler or value reaches an effect or a context must compile: move out what stops it.
-- The compiler computes a value again only when what it reads changes. A value that changes on its own, such as the time read with `Date.now()`, comes from state or a store, so the render follows it.
+- A value that changes on its own, such as the time read with `Date.now()`, comes from state or a store: the compiler computes a value again only when what it reads changes.
 
 ## Rules
 
-- Code that doesn't directly depend on the component must be moved out of the component body, to module scope:
+- Code that doesn't directly depend on the component goes out of its body, to module scope:
 
   ```jsx
   // not
@@ -295,8 +291,8 @@ A project that builds with React Compiler memoizes nothing by hand: the compiler
   }
   ```
 
-- Universal components must forward all remaining props to the root element, spreading `...props` after the explicitly set props — see the reference `Button` above: `onClick`, `type`, etc. reach `<button>` via the spread instead of being listed one by one. The exception is an attribute the component owns, one it derives from its own prop and must not lose to a passed-in value, such as `aria-disabled` rendered from a `busy` prop: it goes after the spread, and the props type declares it `never`. A hyphenated one, `aria-*` or `data-*`, needs that most: `Omit` cannot keep it out, as JSX does not check hyphenated names a props type lacks.
-- `ref` is always the first prop and `className` the next — first among the JSX attributes and first in the props destructuring, as the reference `Button` does for `className`. `key`, which is React's and no prop, comes before both in JSX. A `ref` the component owns, which a passed one must not replace, stands after the spread with its other owned attributes, first among them:
+- Universal components forward all remaining props to the root element, spreading `...props` after the explicitly set props, as the reference `Button` does: `onClick`, `type`, etc. are not listed one by one. An attribute the component derives from its own prop and must not lose to a passed-in value, such as `aria-disabled` rendered from a `busy` prop, goes after the spread, and the props type declares it `never`. A hyphenated one, `aria-*` or `data-*`, needs that most: `Omit` cannot keep it out, as JSX does not check hyphenated names a props type lacks.
+- `ref` is always the first prop and `className` the next, both in JSX and in the props destructuring. `key` comes before both in JSX. A `ref` the component owns, which a passed one must not replace, stands after the spread, first among its other owned attributes:
 
   ```jsx
   // not
@@ -306,7 +302,7 @@ A project that builds with React Compiler memoizes nothing by hand: the compiler
   <div ref={rootRef} className={styles.root} id="card"/>
   ```
 
-- `children` is always the last prop in the props destructuring, right before `...props` — `ref` and `className` open the list, `children` closes it, as the reference `Button` does:
+- `children` is always the last prop in the props destructuring, right before `...props`:
 
   ```jsx
   // not
@@ -326,7 +322,7 @@ A project that builds with React Compiler memoizes nothing by hand: the compiler
   }) { /* ... */ }
   ```
 
-- In `clsx` the component's own classes come first and the passed-in `className` goes last, as the reference `Button` does:
+- In `clsx` the passed-in `className` goes last:
 
   ```jsx
   // not
@@ -336,7 +332,7 @@ A project that builds with React Compiler memoizes nothing by hand: the compiler
   clsx(styles.root, styles[variant], className)
   ```
 
-- `className` is a component's only class prop. Don't add props like `titleClassName` or `moreClassName` for its inner elements: split such an element out into a component of its own and compose the parts, each with its own `className`, the way compound components expose their parts as subcomponents:
+- `className` is a component's only class prop. Instead of `titleClassName` or `moreClassName` for an inner element, split that element out into a component of its own with its own `className`:
 
   ```jsx
   // not
@@ -355,9 +351,9 @@ A project that builds with React Compiler memoizes nothing by hand: the compiler
   </Card>
   ```
 
-  A `*ClassName` prop is for exceptional cases only, where the element cannot be split out. When a parent must react to an inner part, the part marks itself with a `data-*` attribute instead, as `ui-component` says.
+  A `*ClassName` prop is for exceptional cases only, where the element cannot be split out. When a parent must react to an inner part, the part marks itself with a `data-*` attribute, as `ui-component` says.
 
-- Don't pass unneeded props to the root element — destructure props consumed by hooks so they don't leak into the rest spread:
+- Don't pass unneeded props to the root element: destructure the props hooks consume, so they don't leak into the rest spread:
 
   ```jsx
   // not: useSuperHook's props end up on the <div>

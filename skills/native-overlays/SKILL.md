@@ -1,6 +1,6 @@
 ---
 name: native-overlays
-description: How to build dialogs, sheets, popovers, menus and tooltips on the platform's own top layer — `<dialog>` with `showModal()` and the Popover API instead of portals and z-index — and the traps met on the way (what a modal makes inert, Chrome's close watcher letting the third Escape through, a dialog that animates out while still modal, where focus goes on opening and after closing, light dismiss when the focused control disappears, placement where CSS anchor positioning is missing, scroll lock with the scrollbar's width, sheets that outlive their bar, a menu's keyboard and a tooltip that names nothing). Apply when building or changing any dialog, sheet, menu, popover, picker, combobox list or tooltip, or when one fails to close, closes too soon, loses focus or traps the page.
+description: Dialogs, sheets, popovers, menus and tooltips on the platform's own top layer, with `<dialog>` and the Popover API instead of portals and z-index. Apply when building or changing any overlay, picker or combobox list, or when one fails to close, closes too soon, loses focus or traps the page.
 license: MIT
 compatibility:
   - Claude Code
@@ -27,7 +27,7 @@ metadata:
 
 # Native Overlays
 
-The browser has its own layer for what stands over the page. A modal `<dialog>` and a popover go into the top layer, above everything and unclipped by any ancestor, and the platform brings with it what libraries used to rebuild: an inert page behind a modal, Escape, focus given back, light dismiss. Use it, and know where it stops.
+A modal `<dialog>` and a popover go into the browser's top layer, above everything and unclipped by any ancestor. The platform brings what libraries used to rebuild: an inert page behind a modal, Escape, focus given back, light dismiss.
 
 ## Native first
 
@@ -37,8 +37,7 @@ The browser has its own layer for what stands over the page. A modal `<dialog>` 
 
 ## What a modal makes inert
 
-- Everything outside the open modal is inert, even what stands in the top layer: a popover, a tooltip, a toast region outside the dialog can no longer be pressed or reached.
-- So whatever a person must reach while a modal is open lives inside it: a tooltip for a control in a dialog is put inside that dialog, and a popover opened from a dialog is the dialog's descendant.
+Everything outside the open modal is inert, even a popover, a tooltip or a toast region in the top layer. So whatever a person must reach while a modal is open lives inside it: a tooltip for a control in a dialog is put inside that dialog, and a popover opened from a dialog is the dialog's descendant.
 
 ## Escape and cancel
 
@@ -47,19 +46,18 @@ The browser has its own layer for what stands over the page. A modal `<dialog>` 
 
 ## Leaving
 
-- A dialog that animates out stays open while it leaves, marked as closing, and is closed once its transitions have run. Browsers without the `overlay` transition, Safari among them, take it out of the top layer at once otherwise, and it vanishes.
-- While it leaves it stays modal, the page still inert, and as it closes it gives focus back to its opener.
-- So focus meant to go anywhere else after a close, such as a page's heading after a save, moves once no dialog is leaving. Never on a timer of the animation's length, and never by closing without the way out.
+- A dialog that animates out stays open while it leaves, marked as closing, and is closed once its transitions have run. Otherwise browsers without the `overlay` transition, Safari among them, take it out of the top layer at once.
+- While it leaves it stays modal, and as it closes it gives focus back to its opener. So focus meant to go anywhere else after a close, such as a page's heading after a save, moves once no dialog is leaving. Never on a timer of the animation's length, and never by closing without the way out.
 
 ## Focus on opening
 
 - With a keyboard, focus goes to the control marked `autofocus`, or to the first control.
-- Under a finger (`pointer: coarse`), the dialog opens with focus on itself or its heading: a field focused at once raises the on-screen keyboard over half the dialog, and a screen reader starts from the top.
+- Under a finger (`pointer: coarse`), the dialog opens with focus on itself or its heading: a field focused at once raises the on-screen keyboard over half the dialog.
 
 ## Light dismiss
 
-- A popup that closes when focus leaves its root misses one case: a control that goes away as it is pressed, such as Clear, drops focus to the body with no `blur` in Safari, and a click outside then takes no focus out of the root. Close it on a document `click` outside the root as well, listened in the capture phase. A `click`, not a pointer going down, so a finger that scrolls the page leaves it open.
-- A press on the popup's own surface, its padding or a gap between its parts, must not send focus to the body and close it: cancel the `mousedown` default there, unless the press lands on a control, a field or anything that takes focus.
+- A popup that closes when focus leaves its root misses one case: a control that goes away as it is pressed, such as Clear, drops focus to the body with no `blur` in Safari, and a click outside then takes no focus out of the root. Close it on a document `click` outside the root as well, in the capture phase. A `click`, not a pointer going down, so a finger that scrolls the page leaves it open.
+- A press on the popup's own surface, its padding or a gap between its parts, must not send focus to the body and close it: cancel the `mousedown` default there, unless the press lands on anything that takes focus.
 
 ## Placement
 
@@ -74,7 +72,7 @@ The browser has its own layer for what stands over the page. A modal `<dialog>` 
 
 ## Sheets
 
-- A sheet opened from a control that only a narrow layout shows closes when the window grows past that width: the bar that held it is gone, and a modal nobody sees would keep the page inert.
+A sheet opened from a control that only a narrow layout shows closes when the window grows past that width, or a modal nobody sees would keep the page inert.
 
 ## A menu's keyboard
 
@@ -83,6 +81,6 @@ The browser has its own layer for what stands over the page. A modal `<dialog>` 
 
 ## Tooltips
 
-- A tooltip names nothing. The control is named by its own `aria-label`, and the tooltip shows the same words to a pointer, hidden from assistive technology, which hears the name once.
+- A tooltip names nothing. The control is named by its own `aria-label`, and the tooltip shows the same words to a pointer, hidden from assistive technology.
 - It shows after a short beat on hover, and at once on keyboard focus. A press, a key, a scroll or a resize hides it.
 - Escape hides the tooltip alone: its keydown is consumed, so a dialog under it stays open.

@@ -1,6 +1,6 @@
 ---
 name: ui-verification
-description: How to check a UI change before calling it done — the change's twins, every language at the narrowest and widest width, the moments before, during and after an answer and on failure, sizes measured rather than eyed, both themes, input typed and pressed the way a person does it, the whole console, touch targets probed, a pixel regression check against the base branch, and server rendering checked on a production build. Apply after any change that renders (a component, a story, a page, a style, copy) and before reporting it finished, and when asked to check for regressions, even if the request only says "make sure it works".
+description: How to check a UI change before calling it done. Apply after any change that renders (a component, a story, a page, a style, copy) and before reporting it finished, and when asked to check for regressions, even if the request only says "make sure it works".
 license: MIT
 compatibility:
   - Claude Code
@@ -27,26 +27,26 @@ metadata:
 
 # UI Verification
 
-"It works in the story I changed" is where most defects slip through: the same pattern stays broken elsewhere, a longer language wraps, the moment a request is on its way jumps, a size is off by a pixel nobody measured. Check the breadth of a change, not only its centre. The tools are the browsers: the `chrome-mcp` skill for Chrome, the `browserstack-mcp` skill for Safari, Firefox and real devices.
+Check the breadth of a change, not only the story you changed: the same pattern stays broken elsewhere, a longer language wraps, a wait jumps. The tools are the `chrome-mcp` skill for Chrome and the `browserstack-mcp` skill for Safari, Firefox and real devices.
 
 ## Before calling it done
 
 - **The twins.** Search for the same pattern elsewhere, the same component in other places, a sibling component built alike, and give them the same fix.
 - **Every language** the product ships, at the narrowest width it supports and at the widest: the longest language wraps first, a language with full-width glyphs falls back to other fonts.
-- **Every moment of a request:** before the answer, while it is on its way, after it, and when it fails. A screen at rest says nothing about the wait.
+- **Every moment of a request:** before the answer, while it is on its way, after it, and when it fails.
 - **Sizes by measurement,** with `getComputedStyle` and `getBoundingClientRect` against the design's scale, never by eye: a 1px border, a ring and an inset vanish in a screenshot.
 - **Both themes,** and the states the theme changes: hover, pressed, selected, focus.
 - **The other state** of whatever is shown by state: what a breakpoint hides, what a role does not show, a section that fails.
 
 ## As a person uses it
 
-- Type into fields character by character, open lists, move with the keyboard, press with the pointer, and watch whether anything below jumps while you do.
-- Read the console whole, unfiltered. A filter written for the errors you expect hides the one you did not.
-- Look at what renders, not only at the facts a script returns: a script confirms what you thought to ask.
+- Type into fields character by character, open lists, move with the keyboard, press with the pointer, and watch whether anything below jumps.
+- Read the console whole, unfiltered: a filter written for the errors you expect hides the one you did not.
+- Look at what renders, not only at the facts a script returns.
 
 ## Touch targets
 
-- At a phone's width, probe the points around a control with `document.elementFromPoint` to find how far its target reaches. A target's look and its reach differ, and only the reach counts.
+At a phone's width, probe the points around a control with `document.elementFromPoint` to find how far its target reaches: its look and its reach differ.
 
 ## Regression against the base
 
@@ -61,4 +61,4 @@ To check that a change broke no screen:
 ## Server rendering
 
 - Check what the server renders on a production build: a dev server and a component workshop never show the server's HTML, hydration, or a form that is inert until the page hydrates.
-- Compare the server's HTML with the first frame after hydration: what the server rendered must not change shape when the scripts arrive.
+- Compare the server's HTML with the first frame after hydration: it must not change shape when the scripts arrive.

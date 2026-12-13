@@ -1,6 +1,6 @@
 ---
 name: layout-stability
-description: How to keep a page from moving under the person using it — what a load, an answer or a failure may and may not move, how floating, kept room and swaps in place cure a shift, where refusals and messages stand, how waiting shapes are built, how a double press and focus sent far are handled, how classic scrollbars take room, and how to verify stability by comparing boxes rather than trusting CLS alone. Apply when adding loading states, skeletons, async results, errors, toasts, controls shown by state, steps that change a dialog, or page-level scroll and scrollbar styles, and whenever a layout shift or a jump is reported.
+description: How to keep a page from moving under the person using it. Apply when adding loading states, skeletons, async results, errors, toasts, controls shown by state, steps that change a dialog, or scroll and scrollbar styles, and when a layout shift or a jump is reported.
 license: MIT
 compatibility:
   - Claude Code
@@ -27,13 +27,13 @@ metadata:
 
 # Layout Stability
 
-A person aims at a control. When something moves under the pointer or the finger, they miss it, or they press what took its place. web.dev's Cumulative Layout Shift counts such moves. This skill goes past the metric where the metric is blind, and stops short of it where holding room would cost more than the move.
+When something moves under the pointer or the finger, a person misses the control or presses what took its place. web.dev's Cumulative Layout Shift counts such moves. This skill goes past the metric where it is blind, and stops short of it where holding room would cost more than the move.
 
 ## What may move
 
 - A load, or an answer nobody pressed for, never moves what stands in view.
-- A person's own press may move what stands below the control they pressed: they expect it, and web.dev counts no shift within 500 ms of a discrete input (a click, a tap, a key; not a scroll or a hover). The pressed control and everything above it hold, and the wait shows.
-- Holding the tallest room of every state is not the cure: blank room under a short state costs more than the expected move. A shape matches the usual size of what comes, never its largest.
+- A person's own press may move what stands below the control they pressed: web.dev counts no shift within 500 ms of a discrete input (a click, a tap, a key; not a scroll or a hover). The pressed control and everything above it hold, and the wait shows.
+- Do not hold the tallest room of every state: blank room under a short state costs more than the expected move. A shape matches the usual size of what comes, never its largest.
 - Errors are rare. Build no machinery to hold room on a failure-and-retry path: on Try again the refusal goes and the ordinary wait shows, and a new failure shows the refusal again.
 
 ## The cures
@@ -46,9 +46,9 @@ In this order of preference:
 
 ## Where things stand
 
-- A refusal and a form's success stand under its actions, so the pressed button, which is the retry, holds. In a dialog, whose actions stand in its foot, the message stands at the body's end and the dialog grows round it: that move follows the person's own press.
+- A refusal and a form's success stand under its actions, so the pressed button, which is the retry, holds. In a dialog, whose actions stand in its foot, the message stands at the body's end and the dialog grows round it.
 - A field's message stands in its hint's place. A field whose message would move an action, one below it or a dialog's foot, carries a hint: the check as focus leaves the field runs before a press on that action is released, and a button moved from under the pointer takes no click. A field with no action to move may take its message into the flow under it.
-- A control takes the width of what it shows as its words change, such as Save and Saving…: a move to the side costs little beside a move down. What must not change is the number of rows a wrapping group takes: where changing words could wrap a row, the main action takes a row of its own.
+- A control takes the width of what it shows as its words change, such as Save and Saving…. What must not change is the number of rows a wrapping group takes: where changing words could wrap a row, the main action takes a row of its own.
 - A list's end holds the wait for the next page, a failure with Try again, or the last word.
 - A dialog that changes with what is chosen in it, its steps or its types, keeps one height.
 
@@ -56,7 +56,7 @@ In this order of preference:
 
 - A page's shape while its code loads is the page with nothing known: all grey, no words, built from the parts the page shows while its data comes, so the two waits are one shape.
 - What the page before already brought stands real from the first frame: a header, a name, the way back.
-- A menu opened before its list has come holds one line that says so and nothing to press. Anything shown ahead of the list would move as the list lands over it.
+- A menu opened before its list has come holds one line that says so and nothing to press.
 
 ## Presses and focus
 

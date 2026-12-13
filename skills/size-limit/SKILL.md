@@ -1,6 +1,6 @@
 ---
 name: size-limit
-description: Set up and maintain size-limit checks for browser-targeted, tree-shakeable library packages — .size-limit.json per package, Brotli entries with optional low-noise Gzip twins, limits pinned on a 0.05 kB step to neutralize compression noise, and a rebuild-and-re-pin routine after changes. Apply when adding size checks to a package or updating limits after code changes.
+description: Set up and maintain size-limit checks for browser-targeted, tree-shakeable library packages. Apply when adding size checks to a package, or updating limits after code changes.
 license: MIT
 compatibility:
   - Claude Code
@@ -27,9 +27,7 @@ metadata:
 
 # Size Limit
 
-Pin bundle size as a tested contract with [size-limit](https://github.com/ai/size-limit): every package with a public surface gets a `.size-limit.json`, and any regression fails `npx size-limit` instead of silently shipping.
-
-Size-limit only makes sense for libraries that target the browser and are designed for tree-shaking (see the `tree-shaking` skill): the measured number is what a consumer's bundler ships over the wire. For Node-only tools, CLIs, or server-side code, bundle size is not the constraint — skip it there.
+Pin bundle size as a tested contract with [size-limit](https://github.com/ai/size-limit), so a regression fails `npx size-limit` instead of silently shipping. It is for libraries that target the browser and are designed for tree-shaking (see the `tree-shaking` skill), not for Node-only tools, CLIs or server-side code.
 
 ## Setup
 
@@ -58,17 +56,17 @@ Each entry measures one bundle (`path` + optional `import` subset) against a pin
 ]
 ```
 
-Brotli is size-limit's default compression, so entries need no flag and no suffix in the name — the `(Gzip)`/`(Brotli)` suffixes appear only in the doubled variant below.
+Brotli is the default compression, so entries need no flag and no suffix in the name.
 
-For tree-shakeable libraries, measure several import subsets of the same dist file (minimal, popular, all publics via `import: "*"`) — see the `tree-shaking` skill. A regression then shows up as a specific entry blowing its limit, and the delta between subsets is the size of the subsystem being measured as droppable.
+For tree-shakeable libraries, measure several import subsets of the same dist file (minimal, popular, all publics via `import: "*"`). A regression then shows up as a specific entry blowing its limit, and the delta between subsets is the size of the subsystem that can be dropped.
 
 ## Noise, and how limits are pinned
 
-Brotli output is noisy at small sizes: an unrelated one-line change can move the compressed size by a few bytes in either direction, and deciding from that noise is hard. Two mechanisms compensate:
+Brotli output is noisy at small sizes: an unrelated one-line change can move it by a few bytes in either direction.
 
-**Limits are pinned on a 0.05 kB step.** Take the measured size and round it **up to the next multiple of 50 bytes** — no extra headroom on top. The step absorbs compression jitter, so a limit only moves when the code actually grew. Values under 1000 B are written in bytes (`600 B`), the rest in kB (`4.35 kB`).
+**Limits are pinned on a 0.05 kB step.** Round the measured size **up to the next multiple of 50 bytes**, with no extra headroom on top. Values under 1000 B are written in bytes (`600 B`), the rest in kB (`4.35 kB`).
 
-**Optional Gzip twins.** Gzip is noisier-proof than Brotli at small sizes, so a Gzip entry for the same bundle gives a second, steadier signal when a Brotli number moves ambiguously. This doubling is opt-in — only for projects that track size strictly. When used, each entry exists twice, `<name> (Gzip)` with `"gzip": true` and `<name> (Brotli)` without it, so both numbers are visible for the same bundle:
+**Optional Gzip twins.** Gzip is steadier at small sizes, so it helps when a Brotli number moves ambiguously. Only for projects that track size strictly. Each entry then exists twice, `<name> (Gzip)` with `"gzip": true` and `<name> (Brotli)` without it:
 
 ```json
 [
@@ -90,7 +88,7 @@ Brotli output is noisy at small sizes: an unrelated one-line change can move the
 
 ## Keeping limits current
 
-**After a change that can affect the output, rebuild and re-pin the limits.** How often depends on the user's workflow — at most after every edit, at minimum before every commit run the build and update the configs. In a monorepo, base packages are bundled into dependents at measure time, so a change in a base package moves the numbers of the whole chain, not just its own package — rebuild the chain first:
+After a change that can affect the output, rebuild and re-pin the limits: at most after every edit, at minimum before every commit. In a monorepo, base packages are bundled into dependents at measure time, so rebuild the whole chain first:
 
 ```sh
 pnpm -r --filter './packages/*' build     # sequentially, never --parallel
@@ -98,4 +96,4 @@ pnpm -r --filter './packages/*' build     # sequentially, never --parallel
 pnpm test:size   # or: npx size-limit --json
 ```
 
-Re-pin each changed entry from the measured size using the 0.05 kB rounding rule above. A limit that went **up** is a size regression — surface it to the user rather than silently raising the number.
+Re-pin each changed entry by the rounding rule above. A limit that went **up** is a size regression: surface it to the user, never raise the number silently.

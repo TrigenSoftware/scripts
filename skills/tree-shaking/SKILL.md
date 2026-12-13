@@ -1,6 +1,6 @@
 ---
 name: tree-shaking
-description: Practices for writing tree-shakeable JavaScript/TypeScript library code — a consumer must pay only for what they import. Mandatory rules (pure annotations, side-effect-free modules, honest sideEffects, ESM-only) apply to all library code always; in an application the annotations, the module-level rules, ESM and an honest sideEffects do; architecture tricks (plugin registries, lazy hooks, settings-as-functions, size-limit contracts) apply on user request.
+description: Write JavaScript and TypeScript that a bundler can drop when it is not used. Apply to all library code, to any application module that exports code, and when asked to cut what a consumer pays for an import.
 license: MIT
 compatibility:
   - Claude Code
@@ -28,26 +28,24 @@ metadata:
 
 # Tree-Shaking
 
-Goal: a consumer pays only for what they import. Everything below serves that.
+Goal: a consumer pays only for what they import.
 
-This skill has two parts:
-
-- **Always** — rules to follow in any library code, without being asked. Violating them silently pins dead code into every consumer bundle.
-- **On request** — architecture tricks. Apply them when the user asks to make an API tree-shakeable, reduce bundle size, or design a new library surface.
+- **Always:** rules for any library code, without being asked. Violating them silently pins dead code into every consumer bundle.
+- **On request:** architecture tricks, for when the user asks to make an API tree-shakeable, reduce bundle size, or design a new library surface.
 
 ### In an application
 
-An application is the end of the line: its own build is the last bundler, nothing installs it, and its chunks split by route rather than by a consumer's imports. What keeps dead code out of a chunk holds there too: both annotations, nothing that runs at a module's top level, no `enum`, statically analyzable ESM built for a modern target, and an honest `sideEffects` in its own `package.json`, which its bundler reads for the application's own modules as for any package's. What shapes a package's surface does not:
+An application's own build is the last bundler. What keeps dead code out of a chunk holds there too: both annotations, nothing that runs at a module's top level, no `enum`, statically analyzable ESM built for a modern target, and an honest `sideEffects` in its own `package.json`. What shapes a package's surface does not:
 
 - An `index` file may hold its folder's code where the folder is the module, such as a dispatcher over its variants or a list of locales with their loader. It still runs nothing at import.
 - An `exports` map and unminified output are a published package's.
-- Functions over methods and named exports are a library's API: an application's services may be classes, and its pages default exports, as its framework asks.
+- An application's services may be classes, and its pages default exports, as its framework asks.
 
 ## Always
 
 ### `/* @__NO_SIDE_EFFECTS__ */` on function declarations
 
-Put it on every exported (and shared internal) function that is free of observable side effects. It tells the bundler that any call to this function can be dropped when its result is unused — one annotation covers every call site, including consumer code.
+Put it on every exported (and shared internal) function that is free of observable side effects: any call whose result is unused is then dropped, at every call site, consumer code included.
 
 ```ts
 /* @__NO_SIDE_EFFECTS__ */
@@ -56,7 +54,7 @@ export function signal<T>(value?: T): WritableSignal<T | undefined> {
 }
 ```
 
-It also belongs on functions that technically **do** mutate something, but whose mutation is pointless if the returned value is thrown away — if dropping the call cannot be observed, mark it:
+It also belongs on functions that mutate something, when dropping the call cannot be observed if the returned value is thrown away:
 
 - registering an entry in a registry that can only ever be looked up via the returned key;
 - filling a cache nobody will read (`$source.record ??= new Proxy(...)`);
@@ -74,11 +72,11 @@ export function interval(ms: number): WritableSignal<number> {
 }
 ```
 
-Do **not** mark functions with genuinely observable effects (`effect()`, DOM writes, subscriptions to external state) — the annotation is a claim, and a false claim makes bundlers silently delete live code.
+Do **not** mark functions with genuinely observable effects (`effect()`, DOM writes, subscriptions to external state): a false claim makes bundlers silently delete live code.
 
 ### `/* @__PURE__ */` on module-root calls
 
-Required for **every** function or class call (including `new`) evaluated at module root. Without it a module-level call is treated as a side effect and pins everything it touches into every bundle that imports the module, however little of it is used.
+Required for **every** function or class call (including `new`) evaluated at module root. Without it the call pins everything it touches into every bundle that imports the module.
 
 ```ts
 export const a = /* @__PURE__ */ createElementFactory('a')
@@ -87,33 +85,33 @@ const reactiveAttributes = /* @__PURE__ */ new Set(['href', 'src'])
 const flatHandler = /* @__PURE__ */ createProxyHandler(child => child)
 ```
 
-Applies to third-party calls too (`/* @__PURE__ */ createContext(...)`). If the callee is already marked `@__NO_SIDE_EFFECTS__`, the call-site annotation is technically redundant — the two are complementary and either one suffices — but annotating the call site anyway is the safe default.
+Applies to third-party calls too (`/* @__PURE__ */ createContext(...)`). A callee marked `@__NO_SIDE_EFFECTS__` does not need it, but annotate the call site anyway as the safe default.
 
 ### No side effects at module level
 
-Beyond annotated calls, a module top level must contain only declarations. Concretely:
+Beyond annotated calls, a module top level contains only declarations:
 
 - No imports-for-effect (`import './setup'`) in shakeable code.
-- Module-level mutable state starts as a bare `let x: T | undefined` (free to declare) and is lazily initialized (`x ??= new Set()`) inside the function that needs it — not `const x = new Set()` eagerly.
-- A library's barrel files (`index.ts`) are **pure re-exports only**: no constants, no initialization; an application's may hold code (see above). Use `export type * from './types.js'` for type-only modules so they are erased at compile time instead of left for the bundler to reason about.
+- Module-level mutable state starts as a bare `let x: T | undefined` and is lazily initialized (`x ??= new Set()`) inside the function that needs it, not `const x = new Set()` eagerly.
+- A library's barrel files (`index.ts`) are **pure re-exports only**: no constants, no initialization. Use `export type * from './types.js'` for type-only modules, so they are erased at compile time.
 
 ### Honest `sideEffects` in package.json
 
-Every publishable package sets `"sideEffects": false` — **if it is true**. It is a claim, not a decoration:
+Every publishable package sets `"sideEffects": false`, **if it is true**:
 
-- If an entry genuinely installs something at import time (e.g. a framework adapter that patches a hook on import), declare `"sideEffects": true` (or list the specific files in an array). Lying lets bundlers drop the whole module.
+- If an entry installs something at import time (e.g. a framework adapter that patches a hook), declare `"sideEffects": true` or list the specific files in an array. Lying lets bundlers drop the whole module.
 - CSS or polyfill files that must survive go into the array form: `"sideEffects": ["./dist/index.css"]`.
 
 ### ESM-only, statically analyzable output
 
-- `"type": "module"`, `exports` map only; no CJS build, no legacy `main`/`module` fields. Bundlers can only tree-shake statically analyzable ESM.
-- Build with a modern target (`esnext`) so no transpile helpers or `Object.defineProperty` shims appear — they defeat static analysis. Beware transpiler class transforms that break `@__PURE__`.
-- Publish **unminified** dist (`minify: false`) so the annotations survive into `node_modules`; minification is the consumer's job.
-- In a monorepo, externalize workspace dependencies in each package's build config instead of bundling them in — one shakeable module graph, no duplicated copies.
+- `"type": "module"`, `exports` map only; no CJS build, no legacy `main`/`module` fields.
+- Build with a modern target (`esnext`), so no transpile helpers or `Object.defineProperty` shims defeat static analysis. Beware transpiler class transforms that break `@__PURE__`.
+- Publish **unminified** dist (`minify: false`), so the annotations survive into `node_modules`; minification is the consumer's job.
+- In a monorepo, externalize workspace dependencies in each package's build config instead of bundling them in: one shakeable module graph, no duplicated copies.
 
 ### No TypeScript `enum`
 
-`enum` emits a runtime IIFE object — unshakeable and non-inlinable; `const enum` breaks `isolatedModules`. Use plain `const` numbers/strings (bit flags as `1 << n`), which minify to inlined literals:
+`enum` emits a runtime IIFE object, unshakeable and non-inlinable; `const enum` breaks `isolatedModules`. Use plain `const` numbers/strings (bit flags as `1 << n`), which minify to inlined literals:
 
 ```ts
 export const NoneFlag = 0
@@ -124,15 +122,13 @@ export const MountableMode = 1 << 3
 ### Named exports, functions over methods
 
 - Export individual named functions, not a default-exported monolith.
-- Never make prototype methods the API surface: methods can't be tree-shaken, so a class with `.map()`, `.filter()`, `.subscribe()` ships all of them to every consumer. Expose standalone functions operating on the value instead. Classes are acceptable only where the whole unit is always used together and is off the size-critical path (e.g. an SSR renderer); for variants, prefer injecting a behavior function or `Object.create(base)` forking over subclassing.
+- Never make prototype methods the API surface: a class with `.map()`, `.filter()`, `.subscribe()` ships all of them to every consumer. Expose standalone functions operating on the value instead. Classes are acceptable only where the whole unit is always used together and is off the size-critical path (e.g. an SSR renderer). For variants, inject a behavior function or fork with `Object.create(base)` rather than subclass.
 
 ## On request
 
-Tricks to apply when the user asks to design a tree-shakeable API, shrink a bundle, or restructure a library.
-
 ### Plugin registry instead of a monolithic dispatcher
 
-A `switch` over features references every implementation and is unshakeable. Instead, make every feature an independently importable const whose value is just its id, registered as a side effect of creating that const — implementation reachable only through the import:
+A `switch` over features references every implementation and is unshakeable. Instead, make every feature an independently importable const whose value is just its id, registered as a side effect of creating that const:
 
 ```ts
 export const effectAttributes = new Map<string, EffectAttributeCallback>()
@@ -147,7 +143,7 @@ export function createEffectAttribute(id: string, callback: EffectAttributeCallb
 export const classList$ = /* @__PURE__ */ createEffectAttribute('classList$', (element, value) => { /* ... */ })
 ```
 
-Attach the feature's types via `declare module '...'` augmentation — zero runtime cost. Chart.js's `Chart.register(...)` is the same idea: consumers register only what they use.
+Attach the feature's types via `declare module '...'` augmentation, at zero runtime cost. Chart.js's `Chart.register(...)` is the same idea.
 
 ### Lazy self-installing hooks
 
@@ -169,7 +165,7 @@ Hot paths pay only `lifecycleSettle?.()`. If nothing imports the optional API, `
 
 ### Descriptors that carry their own implementation
 
-Instead of a central runner that switches over descriptor kinds (referencing every handler), return plain objects holding a reference to their own handler — importing `title()` pulls in only `startProperty`:
+Instead of a central runner that switches over descriptor kinds, return plain objects holding a reference to their own handler, so importing `title()` pulls in only `startProperty`:
 
 ```ts
 /* @__NO_SIDE_EFFECTS__ */
@@ -191,7 +187,7 @@ export function dedupeTime(time: number): ClientSetting {
 
 ### `bind()` as a factory primitive
 
-`fn.bind(null, arg)` produces a specialized function without a new function body, and combined with `@__NO_SIDE_EFFECTS__` on the factory it is a fully droppable expression:
+`fn.bind(null, arg)` produces a specialized function without a new function body, and with `@__NO_SIDE_EFFECTS__` on the factory it is fully droppable:
 
 ```ts
 /* @__NO_SIDE_EFFECTS__ */
@@ -202,7 +198,7 @@ export function createElementFactory<Tag extends ElementName>(tag: Tag) {
 
 ### Subpath exports for genuinely separable chunks
 
-When a package has environment-specific or clearly separable parts, give them their own `exports` entries with no shared root so, e.g., server-only code can never be reached from a client import path:
+Give environment-specific or clearly separable parts their own `exports` entries with no shared root, so server-only code can never be reached from a client import path:
 
 ```json
 "exports": {
@@ -216,9 +212,9 @@ When a package has environment-specific or clearly separable parts, give them th
 
 ### Pin tree-shakeability with size-limit
 
-Annotations rot unless tested. Set up size-limit checks by following the `size-limit` skill. The tree-shaking-specific point: measure several **import subsets** of the same dist file (e.g. `{ signal }`, `{ signal, computed, effect }`, `*`), so a shakeability regression shows up as a specific entry blowing its limit rather than a vague total — the delta between subsets is the size of the subsystem being measured as droppable.
+Annotations rot unless tested. With the `size-limit` skill measure several **import subsets** of the same dist file (e.g. `{ signal }`, `{ signal, computed, effect }`, `*`), so a regression shows up as a specific entry blowing its limit.
 
-For one-off checks of a tricky expression, use locally available tools (rollup/rolldown/terser). Write a tiny entry that imports the module but leaves the result unused, bundle it, and check what survives:
+For a one-off check of a tricky expression, bundle a tiny entry that leaves the result unused and see what survives:
 
 ```bash
 echo "import { thing } from './dist/index.js'" > /tmp/entry.js

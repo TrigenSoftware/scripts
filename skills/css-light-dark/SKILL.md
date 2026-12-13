@@ -1,6 +1,6 @@
 ---
 name: css-light-dark
-description: Light and dark theme in native CSS — color tokens as `light-dark()` pairs on `:root` with `color-scheme`, so the site follows the system; keeping `light-dark()` native through the build; a theme switch that forces `color-scheme` on the root, keeps the choice in `localStorage` and sets it from an inline script in the head, so a server-rendered page opens in the chosen theme; pictures drawn for one theme; and a theme class with a palette of its own for widgets on someone else's page. Apply when defining color tokens, adding a dark theme, or wiring a theme switch.
+description: Light and dark theme in native CSS with `light-dark()` color tokens and `color-scheme`. Apply when defining color tokens, adding a dark theme, wiring a theme switch, or theming a widget for someone else's page.
 license: MIT
 compatibility:
   - Claude Code
@@ -62,9 +62,9 @@ metadata:
 
 ## Roles in two themes
 
-- The dark theme's neutral roles draw from a ramp of hue-less greys of their own, never from the light theme's tinted ramp: a tint that reads neutral beside white reads colored on a dark ground (the `design-system` skill's color rules).
-- Where the dark theme needs another step than the light one, the role says so, its pair taking different steps of the ramps. Never read another role because its light value happens to match: the two part in the dark.
-- A state that lifts reads the roles made for it, such as a hover's or a raised surface's, never the canvas or the surface because their light values match what it needs: in the dark theme the canvas and the surface sink below what stands on them.
+- The dark theme's neutral roles draw from a ramp of hue-less greys of their own, never from the light theme's tinted ramp (the `design-system` skill's color rules).
+- Where the dark theme needs another step than the light one, the role's pair takes different steps of the ramps. Never read another role because its light value happens to match: the two part in the dark.
+- A state that lifts reads the roles made for it, such as a hover's or a raised surface's, never the canvas or the surface: in the dark theme those sink below what stands on them.
 
   ```css
   :root {
@@ -74,11 +74,11 @@ metadata:
   }
   ```
 
-- What stands on a photo keeps the light theme by `color-scheme: light` on itself: a glass bar, a white disc behind an icon, a chip over a hero picture, a photo viewer. Its tokens then resolve to their light half whatever the page's theme, and nothing on it inverts.
+- What stands on a photo keeps the light theme by `color-scheme: light` on itself: a glass bar, a white disc behind an icon, a chip over a hero picture, a photo viewer.
 
 ## A theme switch
 
-A site's own theme switch forces the scheme on the root the same way, so the tokens stay `light-dark()` pairs. The choice is the browser's, kept in `localStorage`, never in a cookie or the account: the server renders one page for everyone, and a visitor without an account can choose too. The page's head sets it before the stylesheets arrive, so a server-rendered page opens in the chosen theme, never in the system's first:
+A site's own theme switch forces the scheme on the root, so the tokens stay `light-dark()` pairs. The choice is kept in `localStorage`, never in a cookie or the account: the server renders one page for everyone, and a visitor without an account can choose too. The page's head sets it before the stylesheets arrive, so the page opens in the chosen theme:
 
 ```html
 <head>
@@ -160,7 +160,7 @@ export function syncTheme() {
 }
 ```
 
-A picture drawn in one theme's inks, such as a logo, has no token to switch: it comes twice, and the theme hides one of the two. With no theme chosen, the system's decides:
+A picture drawn in one theme's inks, such as a logo, comes twice, and the theme hides one of the two. With no theme chosen, the system's decides:
 
 ```css
 /* mixins.module.css */
@@ -187,13 +187,13 @@ A picture drawn in one theme's inks, such as a logo, has no token to switch: it 
 }
 ```
 
-- Nothing the server renders shows the choice: the server doesn't know it, and the browser's first render would differ from the HTML. A control that shows it, such as a menu's checked item, reads it in the browser, once the menu opens.
+- Nothing the server renders shows the choice, or the browser's first render would differ from the HTML. A control that shows it, such as a menu's checked item, reads it in the browser, once the menu opens.
 - A framework that hydrates `<html>` finds two attributes there it didn't render: let it keep them, as React's `suppressHydrationWarning` on `<html>` does.
-- A color reads its token, never `data-theme`. The attribute is for what a token can't switch, a picture: a `<source media>` reads the system's theme alone, and an SVG picture's own `prefers-color-scheme` doesn't follow the page in Safari 18, which draws its light inks whatever the theme.
+- A color reads its token, never `data-theme`. The attribute is for a picture: a `<source media>` reads the system's theme alone, and an SVG picture's own `prefers-color-scheme` doesn't follow the page in Safari 18.
 
 ## A theme class
 
-A theme class with a palette of its own is for exceptional cases, such as DevTools that sit on someone else's page and switch their own theme: the root is not theirs to set. Their tokens live on the class: the default palette on `.root`, the other one on a modifier that redefines the colors. Each sets its `color-scheme`, so native controls and scrollbars follow:
+A theme class with a palette of its own is for exceptional cases, such as DevTools that sit on someone else's page, where the root is not theirs to set. The default palette is on `.root`, the other one on a modifier that redefines the colors. Each sets its `color-scheme`, so native controls and scrollbars follow:
 
 ```css
 /* uikit/Theme/Theme.module.css */
