@@ -77,6 +77,8 @@ Scripts and configs for TrigenSoftware's projects.
 - [`codex`](skills/codex/SKILL.md)
 - [`chrome-mcp`](skills/chrome-mcp/SKILL.md)
 - [`browserstack-mcp`](skills/browserstack-mcp/SKILL.md)
+- [`work-efficiency`](skills/work-efficiency/SKILL.md)
+- [`skill-efficiency`](skills/skill-efficiency/SKILL.md)
 - [`item-by-item`](skills/item-by-item/SKILL.md)
 - [`weekly-audit`](skills/weekly-audit/SKILL.md)
 
