@@ -91,6 +91,7 @@ Whether a case gets code is decided over the whole project, by what in it can re
 - **What a package exports handles every case its types let in.** Nobody can list a published library's consumers, so its exports work in every case and stand up to reasonable misuse, and their ergonomics, types and documented behaviour are worth extra code. Its internal methods follow the rule above, judged over the package's code.
 - **Reasonable misuse stops at the documentation and at others' faults.** An export does not guard against a use its documentation forbids, or against another party's defect.
 - **Reachable is read, not guessed:** every caller in the project, the types they pass, what the platform guarantees, the environments the product supports. Where a reader would doubt it, a comment says why the case cannot happen.
+- **What comes from outside is always reachable:** a person's input, a request a server receives, a file, another company's service. It is checked once, where it enters.
 - **Reachable counts what the data grows into:** a version, a count or a date that no data holds today but will is reachable now.
 - **Unreachable is not rare.** An error, a slow network, a second press are rare and reachable: handle them, simply.
 - **A change that makes a case reachable brings its handling:** a new caller, a new export, a new environment.
@@ -103,6 +104,7 @@ Before writing new code, look for what already does the job, by what it does rat
 
 - **Reuse, compose, extend, and only then write,** in that order.
 - **A piece buried in another unit counts as existing:** extract it and switch the old consumer over. A thumbnail may already live as a class inside a photo field, a date's formatting inside one component's file.
+- **No new dependency** for what the platform or a few lines of code do.
 
 ## The simplest solution that is correct
 
@@ -111,6 +113,8 @@ A solution that grows complicated is a sign to stop. Before building crutches ar
 - **Take simpler semantics:** fetch a list again after a save once patching the cache by hand grows logic of its own.
 - **Move the fix to where it is simple:** a crutch in one unit is often a line in the unit that causes it.
 - **Drop it,** when the optimisation or the feature is worth less than the code it takes.
+
+Never simplified away: security, accessibility, the check of what comes from outside, the handling of an error that would lose data.
 
 Plain constructs read at a glance:
 
@@ -192,7 +196,9 @@ Whatever the kind:
 
 ## Change a unit whole
 
+- **Before the first edit, list every place the change must reach:** callers, tests, fixtures, configuration, exports.
 - **An internal unit arrives in its final shape at once,** and its consumers adapt in the same change: no old API kept alive beside the new one, no compatibility woven into the stages of a plan.
+- **Code that is moved or merged keeps its checks and its error handling,** except for a case that can no longer happen.
 - **A package's export puts correctness before compatibility:** the correct behaviour is its default, never an option to opt into, and the breaking change that gets there is proposed rather than avoided.
 
 ## One way per job

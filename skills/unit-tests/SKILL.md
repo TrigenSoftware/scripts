@@ -29,6 +29,12 @@ metadata:
 
 Unit tests use Vitest and live next to the source they test: `src/module.spec.ts` beside `src/module.ts` (`.spec.tsx` for component tests, `.spec.js` in JS packages). No `__tests__` directories.
 
+## When a test is needed
+
+- **New logic brings its test in the same change:** a branch, a loop, a parser, a calculation, money, access rights, a write of data.
+- **A bug fix brings a test that fails without it.**
+- **No test** for what has no logic: a constant, a type, a re-export, a call passed through. A component gets one only on request, its stories cover it.
+
 ## Imports and primitives
 
 Import test primitives by name from `vitest`, `vi` only when the file mocks or fakes something:
