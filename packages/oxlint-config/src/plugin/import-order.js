@@ -161,13 +161,11 @@ function getOptions(context) {
 }
 
 function getImportItems(imports, options) {
-  return imports
-    .filter(node => node.specifiers.length > 0)
-    .map((node, index) => ({
-      index,
-      node,
-      rank: getRank(node, options)
-    }))
+  return imports.map((node, index) => ({
+    index,
+    node,
+    rank: getRank(node, options)
+  }))
 }
 
 function compareImportItems(left, right) {
@@ -235,16 +233,12 @@ function canFix(sourceCode, items) {
   return !hasInnerComments(sourceCode, items)
 }
 
-function hasSkippedImportsBetween(imports, items) {
-  const itemNodes = new Set(items.map(({ node }) => node))
-  const [
-    start,
-    end
-  ] = getImportBlockRange(items)
+// The fix rewrites the whole block, so anything else standing in it would be lost
+function isUnbroken(items) {
+  const { body } = items[0].node.parent
+  const start = body.indexOf(items[0].node)
 
-  return imports.some(node => !itemNodes.has(node)
-    && node.range[0] > start
-    && node.range[1] < end)
+  return items.every(({ node }, index) => body[start + index] === node)
 }
 
 function getFixedImportText(sourceCode, items, options) {
@@ -330,19 +324,14 @@ export default {
 
     return {
       ImportDeclaration(node) {
-        const source = node.source.value
-
-        if (typeof source !== 'string') {
+        // Side effect imports keep their place
+        if (node.specifiers.length === 0) {
           return
         }
 
         imports.push(node)
       },
       'Program:exit'() {
-        if (imports.length < 2) {
-          return
-        }
-
         const sourceCode = context.sourceCode
         const items = getImportItems(imports, options)
 
@@ -350,18 +339,18 @@ export default {
           return
         }
 
-        const hasSkippedImports = hasSkippedImportsBetween(imports, items)
+        const unbroken = isUnbroken(items)
         const unorderedPair = getFirstUnorderedPair(items)
-        const invalidNewlinePair = hasSkippedImports
-          ? null
-          : getInvalidNewlinePair(sourceCode, items, options)
+        const invalidNewlinePair = unbroken
+          ? getInvalidNewlinePair(sourceCode, items, options)
+          : null
 
         if (!unorderedPair && !invalidNewlinePair) {
           return
         }
 
-        const fix = canFix(sourceCode, items)
-          && !hasSkippedImports
+        const fix = unbroken
+          && canFix(sourceCode, items)
           ? fixer => fixer.replaceTextRange(
             getImportBlockRange(items),
             getFixedImportText(sourceCode, items, options)
