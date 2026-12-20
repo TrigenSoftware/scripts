@@ -81,6 +81,16 @@ describe('oxlint-config', () => {
 
         expect(files['fix-me.js']).toBe("import { join } from 'node:path'\nimport { a } from 'pkg'\n")
       })
+
+      it('should not fix imports with other code between them', async () => {
+        const content = "import { a } from 'pkg'\nconst value = a()\nimport { join } from 'node:path'\n"
+        const { files, messages } = await lintWithFix(rules, {
+          'separated.js': content
+        })
+
+        expect(files['separated.js']).toBe(content)
+        expect(messages['separated.js']).toEqual(['Expected builtin import to come before external import.'])
+      })
     })
   })
 })
