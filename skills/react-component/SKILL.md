@@ -57,6 +57,7 @@ This skill only adds React-specific rules on top of `ui-component`, which holds 
   [ComponentName].spec.tsx    — tests (optional, on request)
   hooks.ts                    — component logic extracted into hooks (optional, for complex components with a lot of logic); a `hooks/` folder when there are several
   loadable.tsx                — lazy-loaded wrapper (optional, when the component pulls in a heavy dependency)
+  [ComponentName]Failed.tsx   — what stands in the component's place when its code did not load (with `loadable.tsx`)
   skeleton.tsx                — the component's skeleton, its shape while it or its data loads (optional)
 ```
 
@@ -144,15 +145,27 @@ A component that pulls in a heavy dependency (a rich-text editor, a chart librar
 ```tsx
 // loadable.tsx
 import {
+  type ComponentType,
   Suspense,
   lazy
 } from 'react'
 import type { MDXEditorProps } from './MDXEditor'
+import { MDXEditorFailed } from './MDXEditorFailed'
 import { MDXEditorSkeleton } from './skeleton'
 
-const LazyMDXEditor = lazy(() => import('./MDXEditor').then(({ MDXEditor }) => ({
-  default: MDXEditor
-})))
+const LazyMDXEditor = lazy<ComponentType<MDXEditorProps>>(async () => {
+  try {
+    const { MDXEditor } = await import('./MDXEditor')
+
+    return {
+      default: MDXEditor
+    }
+  } catch {
+    return {
+      default: MDXEditorFailed
+    }
+  }
+})
 
 export function MDXEditor(props: MDXEditorProps) {
   return (
@@ -164,6 +177,8 @@ export function MDXEditor(props: MDXEditorProps) {
 ```
 
 The wrapper keeps the original component name and props and adds none. It draws the component's own skeleton from the `skeleton.tsx` beside it: no `fallback` prop, and never `fallback={null}`, which leaves a hole that fills in late.
+
+It answers for code that does not load too, on a bad connection or in a tab older than the last release. A rejected `lazy` throws, and with no error boundary above it the whole page goes blank, with whatever its forms hold. So every `loadable.tsx` catches the import and resolves to `<Name>Failed`, which takes the component's props and says so in its place and at its size. A part that a press opens, such as a dialog, may say so in a toast and close instead.
 
 ## Skeletons
 

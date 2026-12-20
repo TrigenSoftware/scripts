@@ -59,6 +59,7 @@ This skill only adds Nanoviews-specific style rules on top of `ui-component`, wh
   [ComponentName].stories.ts — stories (optional, if Storybook is used)
   [ComponentName].spec.ts    — tests (optional, on request)
   loadable.ts                — lazy-loaded wrapper (optional, when the component pulls in a heavy dependency)
+  [ComponentName]Failed.ts   — what stands in the component's place when its code did not load (with `loadable.ts`)
   skeleton.ts                — the component's skeleton, its shape while it or its data loads (optional)
 ```
 
@@ -169,10 +170,21 @@ import {
   swap_
 } from 'nanoviews'
 import type { MDXEditorProps } from './MDXEditor'
+import { MDXEditorFailed } from './MDXEditorFailed'
 import { MDXEditorSkeleton } from './skeleton'
 
+async function load() {
+  try {
+    return await import('./MDXEditor')
+  } catch {
+    return {
+      MDXEditor: MDXEditorFailed
+    }
+  }
+}
+
 export const MDXEditor = component$((props: MDXEditorProps, children) => {
-  const [$module] = resolved(() => import('./MDXEditor'))
+  const [$module] = resolved(load)
 
   return swap_($module, module => (
     module
@@ -183,6 +195,8 @@ export const MDXEditor = component$((props: MDXEditorProps, children) => {
 ```
 
 The wrapper keeps the original component name, props and children and adds no props. It draws the component's own skeleton from the `skeleton.ts` beside it: no `fallback` prop, and never a `null` branch, which leaves a hole that fills in late.
+
+It answers for code that does not load too, on a bad connection or in a tab older than the last release: with the rejection left to `resolved`, the skeleton would stand for good. So every `loadable.ts` catches the import and resolves to `<Name>Failed`, which takes the component's props and says so in its place and at its size. A part that a press opens, such as a dialog, may say so in a toast and close instead.
 
 ## Skeletons
 
