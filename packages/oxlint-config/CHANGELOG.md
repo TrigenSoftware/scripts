@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [12.5.0](https://github.com/TrigenSoftware/scripts/compare/v12.4.2...v12.5.0) (2026-12-20)
+
+### Features
+
+* add `export-order` rule ([#241](https://github.com/TrigenSoftware/scripts/issues/241)) ([d1de069](https://github.com/TrigenSoftware/scripts/commit/d1de069f9b2a9f3b39265de4d27d62a718ca79c3))
+
+### Bug Fixes
+
+* keep code between imports in `import-order` autofix ([#242](https://github.com/TrigenSoftware/scripts/issues/242)) ([d921e93](https://github.com/TrigenSoftware/scripts/commit/d921e93562b78d708e332302a79bce7f827b5a1a))
+
 ## [12.4.2](https://github.com/TrigenSoftware/scripts/compare/v12.4.1...v12.4.2) (2026-12-07)
 
 ### Bug Fixes
