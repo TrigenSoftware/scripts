@@ -1,4 +1,5 @@
 import englishOnlyCommentsRule from './english-only-comments.js'
+import exportOrderRule from './export-order.js'
 import extensionsRule from './extensions.js'
 import flatLayersRule from './flat-layers.js'
 import funcStyleRule from './func-style.js'
@@ -21,6 +22,7 @@ export default {
   },
   rules: {
     'english-only-comments': englishOnlyCommentsRule,
+    'export-order': exportOrderRule,
     extensions: extensionsRule,
     'flat-layers': flatLayersRule,
     'func-style': funcStyleRule,

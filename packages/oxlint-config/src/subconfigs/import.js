@@ -2,6 +2,32 @@
  * Import config
  */
 
+const groups = [
+  'builtin',
+  'external',
+  'internal',
+  'parent',
+  'sibling',
+  'index'
+]
+const pathGroups = [
+  {
+    pattern: '~/**',
+    group: 'external',
+    position: 'after'
+  },
+  {
+    pattern: '#*/**',
+    group: 'external',
+    position: 'after'
+  },
+  {
+    pattern: '@/**',
+    group: 'external',
+    position: 'after'
+  }
+]
+
 export default {
   plugins: ['import'],
   jsPlugins: ['@trigen/oxlint-config/plugin'],
@@ -39,33 +65,19 @@ export default {
     'trigen/import-order': [
       'error',
       {
-        groups: [
-          'builtin',
-          'external',
-          'internal',
-          'parent',
-          'sibling',
-          'index'
-        ],
-        pathGroups: [
-          {
-            pattern: '~/**',
-            group: 'external',
-            position: 'after'
-          },
-          {
-            pattern: '#*/**',
-            group: 'external',
-            position: 'after'
-          },
-          {
-            pattern: '@/**',
-            group: 'external',
-            position: 'after'
-          }
-        ],
+        groups,
+        pathGroups,
         newlinesBetween: 'never',
         typeImports: 'first'
+      }
+    ],
+    'trigen/export-order': [
+      'error',
+      {
+        groups,
+        pathGroups,
+        newlinesBetween: 'never',
+        typeExports: 'first'
       }
     ],
     'trigen/named-import-order': [

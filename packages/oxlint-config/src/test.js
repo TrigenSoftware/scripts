@@ -51,6 +51,7 @@ export default {
         'typescript/no-floating-promises': 'off',
         'unicorn/consistent-function-scoping': 'off',
         'trigen/import-order': 'off',
+        'trigen/export-order': 'off',
         'eslint/prefer-destructuring': 'off',
         'eslint/no-loop-func': 'off',
         'typescript/no-misused-promises': 'off',
