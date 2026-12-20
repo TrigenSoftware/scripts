@@ -73,19 +73,19 @@ It only says when to open the skill:
 
 ## Shortening a skill
 
-1. Count the words of each section: the water is rarely spread evenly.
-2. Rewrite from the text, section by section, never from memory. Copy code and tables, do not retype them.
-3. Read every change, not only the long cuts. What gets lost is short: a condition (`where …`, `unless …`), one item of a list, the sentence that keeps two rules apart. Bring it back:
+1.  Count the words of each section: the water is rarely spread evenly.
+2.  Rewrite from the text, section by section, never from memory. Copy code and tables, do not retype them.
+3.  Read every change, not only the long cuts. What gets lost is short: a condition (`where …`, `unless …`), one item of a list, the sentence that keeps two rules apart. Bring it back:
 
-   ```sh
-   git diff HEAD --word-diff=plain -U0 "$file" | rg -o '\[-.*?-\]'
-   ```
+    ```sh
+    git diff HEAD --word-diff=plain -U0 "$file" | rg -o '\[-.*?-\]'
+    ```
 
-4. Compare the terms. Each one lost must be lost on purpose:
+4.  Compare the terms. Each one lost must be lost on purpose:
 
-   ```sh
-   comm -23 <(git show "HEAD:$file" | rg -o '`[^`]+`' | sort -u) <(rg -o '`[^`]+`' "$file" | sort -u)
-   ```
+    ```sh
+    comm -23 <(git show "HEAD:$file" | rg -o '`[^`]+`' | sort -u) <(rg -o '`[^`]+`' "$file" | sort -u)
+    ```
 
-5. Check that the frontmatter parses, and that links to headings still lead somewhere, from other skills too.
-6. Stop when the next cut would take a rule. A wordy skill loses about a quarter, a dense one 5 to 15%. A target percentage makes you cut rules.
+5.  Check that the frontmatter parses, and that links to headings still lead somewhere, from other skills too.
+6.  Stop when the next cut would take a rule. A wordy skill loses about a quarter, a dense one 5 to 15%. A target percentage makes you cut rules.
