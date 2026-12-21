@@ -224,7 +224,7 @@ Keep a fixed order of sections in the component function body:
 
 1. **Props:** destructuring of the render's first parameter, `inject` of stores.
 2. **Declarations:** `const`/`let`, derived values and signals.
-3. **Effects:** `effect$` and custom effect helpers.
+3. **Effects:** `effect$` and custom effect hooks (`useInterval`, `useClickOutside`).
 4. **Return:** the view, a single expression.
 
 ```ts
@@ -394,12 +394,12 @@ If the project's linter rejects this layout, or its `--fix` collapses it back, t
   ```
 
 - Universal components forward all remaining props to the root element, spreading `...props` after the attributes the component owns, as the reference `Button` does: `type`, `disabled`, `onClick` etc. are not listed one by one. An attribute the component derives from its own prop and must not lose to a passed-in value, such as `aria-disabled` rendered from a `busy` prop, goes after the spread, and the props type declares it `never`.
-- Don't pass unneeded props to the root element: destructure the props a helper consumes, which takes them out of the rest:
+- Don't pass unneeded props to the root element: destructure the props a hook consumes, which takes them out of the rest:
 
   ```js
-  // not: bindSuperBehavior's props end up on the <div>
+  // not: useSuperBehavior's props end up on the <div>
   const SomeContainer = component$((props, children) => {
-    bindSuperBehavior(props)
+    useSuperBehavior(props)
 
     return div(props)(...children)
   })
@@ -411,7 +411,7 @@ If the project's linter rejects this layout, or its `--fix` collapses it back, t
     superProp3,
     ...props
   }, children) => {
-    bindSuperBehavior({
+    useSuperBehavior({
       superProp1,
       superProp2,
       superProp3
