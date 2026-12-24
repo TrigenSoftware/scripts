@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [12.7.0](https://github.com/TrigenSoftware/scripts/compare/v12.6.0...v12.7.0) (2026-12-24)
+
+### Features
+
+* support store folders in `flat-layers` rule ([#249](https://github.com/TrigenSoftware/scripts/issues/249)) ([d9f3fc6](https://github.com/TrigenSoftware/scripts/commit/d9f3fc6edc7ed9366b797f1a0d5e8cff0f372f5d))
+
 ## [12.6.0](https://github.com/TrigenSoftware/scripts/compare/v12.5.0...v12.6.0) (2026-12-24)
 
 ### Features
