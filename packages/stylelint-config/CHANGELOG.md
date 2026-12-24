@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [12.6.0](https://github.com/TrigenSoftware/scripts/compare/v12.4.0...v12.6.0) (2026-12-24)
+
+### Bug Fixes
+
+* keep the case of author-defined names in `value-keyword-case` ([#248](https://github.com/TrigenSoftware/scripts/issues/248)) ([a70d7a5](https://github.com/TrigenSoftware/scripts/commit/a70d7a5af62414d7853f61e9251ff709f803464f)), closes [#246](https://github.com/TrigenSoftware/scripts/issues/246)
+
 ## [12.4.0](https://github.com/TrigenSoftware/scripts/compare/v12.3.0...v12.4.0) (2026-11-26)
 
 ### Features

@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [12.6.0](https://github.com/TrigenSoftware/scripts/compare/v12.5.0...v12.6.0) (2026-12-24)
+
+### Features
+
+* update `@stylistic/eslint-plugin` to v6 and use `list-style` ([#213](https://github.com/TrigenSoftware/scripts/issues/213)) ([1a071ec](https://github.com/TrigenSoftware/scripts/commit/1a071eca82b15c6413adf640d988ec0d03f67031))
+
 ## [12.5.0](https://github.com/TrigenSoftware/scripts/compare/v12.4.2...v12.5.0) (2026-12-20)
 
 ### Features
