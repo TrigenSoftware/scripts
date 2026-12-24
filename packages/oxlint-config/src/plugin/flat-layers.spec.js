@@ -22,7 +22,8 @@ const app = {
   'app/shared/constants.ts': 'export const SECOND = 1000\n',
   'app/services/garden/index.ts': "export * from './garden'\n",
   'app/services/garden/garden.ts': 'export interface Garden {\n  id: string\n}\n\nexport const garden = 1\n',
-  'app/stores/plant.list.ts': "import { base } from './plant'\n\nexport const list = base\n",
+  'app/stores/plant/list.ts': "import { base } from './index'\n\nexport const list = base\n",
+  'app/stores/report/write.pest.ts': 'export const pest = 1\n',
   'app/uikit/Button/index.ts': "export * from './Button'\n",
   'app/uikit/Button/Button.tsx': 'export function Button() {\n  return null\n}\n',
   'app/uikit/Button/skeleton.tsx': 'export function ButtonSkeleton() {\n  return null\n}\n',
@@ -42,7 +43,10 @@ describe('oxlint-config', () => {
       beforeAll(async () => {
         messages = await lint(rules, {
           ...app,
-          'app/stores/plant.ts': "import { list } from './plant.list'\n\nexport const base = 1\nexport const all = list\n",
+          'app/stores/plant/index.ts': "import { list } from './list'\n\nexport const base = 1\nexport const all = list\n",
+          'app/stores/report/index.ts': "export * from './write'\n",
+          'app/stores/report/write.ts': "import { list } from '../plant/list'\nimport { pest } from './write.pest'\n\nexport const write = [list, pest]\n",
+          'app/blocks/Stored/Stored.tsx': "import { base } from '~/stores/plant'\nimport { list } from '~/stores/plant/list'\nimport { pest } from '~/stores/report/write.pest'\n\nexport const value = [base, list, pest]\n",
           'app/uikit/Upward/Upward.tsx': "import { base } from '~/stores/plant'\n\nexport const value = base\n",
           'app/uikit/Typed/Typed.tsx': "import type { Garden } from '~/services/garden'\n\nexport type Value = Garden\n",
           'app/uikit/Valued/Valued.tsx': "import { garden } from '~/services/garden'\n\nexport const value = garden\n",
@@ -98,11 +102,23 @@ describe('oxlint-config', () => {
       })
 
       it('should report a store base that imports its subdomain', () => {
-        expect(messages['app/stores/plant.ts']).toEqual(['A store base imports none of its subdomains.'])
+        expect(messages['app/stores/plant/index.ts']).toEqual(['A store base neither imports nor re-exports its subdomains: each is imported from its own file.'])
+      })
+
+      it('should report a store base that re-exports its subdomain', () => {
+        expect(messages['app/stores/report/index.ts']).toEqual(['A store base neither imports nor re-exports its subdomains: each is imported from its own file.'])
       })
 
       it('should allow a subdomain that imports its base', () => {
-        expect(messages['app/stores/plant.list.ts']).toEqual([])
+        expect(messages['app/stores/plant/list.ts']).toEqual([])
+      })
+
+      it('should allow a subdomain that imports its part and another domain\'s subdomain', () => {
+        expect(messages['app/stores/report/write.ts']).toEqual([])
+      })
+
+      it('should allow a store\'s base, subdomain and part by their paths', () => {
+        expect(messages['app/blocks/Stored/Stored.tsx']).toEqual([])
       })
 
       it('should report the kit\'s shared code imported from another layer', () => {

@@ -1,7 +1,5 @@
 import {
   basename,
-  dirname,
-  extname,
   isAbsolute,
   relative,
   resolve,
@@ -36,13 +34,15 @@ const TYPE_LAYERS = {
   uikit: ['services']
 }
 const LAYERS = new Set([...Object.keys(ALLOWED_LAYERS), 'assets'])
+// Layers imported by the path of a file, not through a folder's index: an asset, and a store, as the
+// index of its folder is the domain's base, not a barrel
+const PATH_LAYERS = new Set(['assets', 'stores'])
 // Entry points of a module that are imported by their path, never through its index
 const ENTRY_PATTERN = /^(?:skeleton|loadable)\.[cm]?[jt]sx?$|\.module\.css$|\.mock\.[cm]?[jt]sx?$/
 const INDEX_PATTERN = /^index\.[cm]?[jt]sx?$/
 const JSX_PATTERN = /\.[jt]sx$/
 const HOOKS_PATTERN = /^hooks\.[cm]?[jt]s$/
 const HOOK_NAME_PATTERN = /^use[A-Z\d]/
-const STORE_PATTERN = /^[^.]+\.[cm]?[jt]s$/
 const STORIES_PATTERN = /\.stories\.[cm]?[jt]sx?$/
 // The first segment of a story's title, named after its layer
 const LAYER_TITLES = {
@@ -203,7 +203,7 @@ function checkImport(importer, target, details) {
   if (
     target.module
     && !sameModule
-    && target.layer !== 'assets'
+    && !PATH_LAYERS.has(target.layer)
     && !INDEX_PATTERN.test(target.inModule)
     && !ENTRY_PATTERN.test(targetName)
   ) {
@@ -265,20 +265,17 @@ export default {
         return
       }
 
-      // A store base imports none of its subdomains, `plant.ts` none of `plant.list.ts`
-      const importerName = basename(filename)
-      const targetName = basename(resolved.path)
-
+      // A store base takes nothing from its folder, `plant/index.ts` nothing from `plant/list.ts`
       if (
         importer.layer === 'stores'
         && target.layer === 'stores'
-        && STORE_PATTERN.test(importerName)
-        && targetName.startsWith(`${importerName.slice(0, -extname(importerName).length)}.`)
-        && dirname(filename) === dirname(resolved.path)
+        && importer.module
+        && importer.module === target.module
+        && INDEX_PATTERN.test(importer.inModule)
       ) {
         context.report({
           node: sourceNode,
-          message: 'A store base imports none of its subdomains.'
+          message: 'A store base neither imports nor re-exports its subdomains: each is imported from its own file.'
         })
       }
 
