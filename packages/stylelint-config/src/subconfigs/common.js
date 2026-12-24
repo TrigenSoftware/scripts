@@ -247,11 +247,24 @@ export default {
     // Unit
     '@stylistic/unit-case': 'lower',
     // Value
-    // `composes: className from '...'` in CSS Modules references case-sensitive class names
+    // Names given by the author are case-sensitive, and the rule takes them for keywords: class names
+    // in `composes`, what a custom property holds, names of containers, counters, pages and view
+    // transitions, all that begins with two dashes, and grid lines in brackets
     'value-keyword-case': [
       'lower',
       {
-        ignoreProperties: ['composes']
+        ignoreProperties: [
+          'composes',
+          /^--/,
+          'container',
+          'container-name',
+          'counter-set',
+          'page',
+          'view-transition-class',
+          'view-transition-group',
+          'view-transition-name'
+        ],
+        ignoreKeywords: [/^--/, /^\[|\]$/]
       }
     ],
     // Value list
