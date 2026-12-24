@@ -48,7 +48,7 @@ app/
   assets/          — favicon.svg, logo.svg, fonts/, icons/*.svg → sprite.svg
   shared/          — app-wide constants, types, pure utils
   services/        — data access and domain logic: API clients, adapters, types, mocks
-  stores/          — application state: one file per domain + router, query, intl
+  stores/          — application state: one folder per domain + router, query, intl
   uikit/           — presentational components and design tokens
   blocks/          — business blocks: uikit + stores composed into features
   pages/           — route pages and layouts
@@ -85,8 +85,8 @@ Blocks and pages take from `services` only types, error codes, constants and pur
 | a part of one block's own job: a sub-part, a variant | inside that block: `blocks/<Name>/<Part>.tsx`, `blocks/<Name>/types/` |
 | a helper, hook/composable or messages factory about a domain or a topic, however many use it today | that layer's `shared/`: `blocks/shared/garden.ts`, `uikit/shared/readOnly.ts`; a hook in `shared/hooks.ts` or `shared/hooks/<domain>.ts` |
 | a screen bound to a route, or a layout | `pages/<Name>/` |
-| a route path | `stores/router.ts`, then register the page in `index.tsx` |
-| domain state, derived state, queries, mutations, redirects after actions | `stores/<domain>.ts` |
+| a route path | `stores/router/index.ts`, then register the page in `index.tsx` |
+| domain state, derived state, queries, mutations, redirects after actions | `stores/<domain>/` |
 | an API call, wire ↔ domain mapping, domain error codes | `services/<domain>/` |
 | domain logic without external I/O (password policy, document parsing, image URL building) | `services/<domain>/` too |
 | a pure util with no domain (array, date, hashing) | `shared/utils/<topic>.ts` |
@@ -173,26 +173,43 @@ services/garden/
 
 ### `stores/`
 
-One file per domain plus infrastructure stores, and a file per subdomain once a domain has several concerns. File names are camelCase.
+One folder per domain and per infrastructure store, with a file per subdomain once a domain has several concerns. Names are camelCase.
 
 ```
 stores/
-  router.ts   — routes map, public-routes set, route params
-  query.ts    — query/cache client setup (dedupe, SSR, error logging), if a query library is used
-  intl.ts     — locale + message loading
-  user.ts  garden.ts  plant.ts  post.ts  report.ts   — domain stores
-  plant.list.ts  plant.selection.ts                   — a domain's subdomains
+  router/
+    index.ts    — routes map, public-routes set, route params
+  query/
+    index.ts    — query/cache client setup (dedupe, SSR, error logging), if a query library is used
+  intl/
+    index.ts    — locale + message loading
+  user/  garden/  plant/  post/     — domain stores
+  report/
+    index.ts                        — the domain's base
+    list.ts  write.ts               — its subdomains
+    write.water.ts  write.pest.ts   — parts of write.ts
+    index.spec.ts  write.spec.ts
 ```
 
-A store holds the state and the actions of its domain (for `garden`: the current garden, its loading and error state, `createGarden`, `deleteGarden`), reads services for data and other stores for context (`./router` params, `./query` client). Any state library will do. The store is the only layer that calls service methods, and navigation after an action (redirect after login, go to the created entity) lives in the store, not in the block.
+A store holds the state and the actions of its domain (for `garden`: the current garden, its loading and error state, `createGarden`, `deleteGarden`), reads services for data and other stores for context (`../router` params, `../query` client). Any state library will do. The store is the only layer that calls service methods, and navigation after an action (redirect after login, go to the created entity) lives in the store, not in the block.
 
 A store file goes whole into every chunk that imports any one of its stores, so cut a domain by its subdomains:
 
-- `stores/{domain}.ts` holds what its subdomains share: the domain's query keys and entities, and the stores the app's frame reads on every page.
-- `stores/{domain}.{subdomain}.ts` holds the stores of one concern and what only they read, their keys, constants and helpers: `plant.list.ts`, `plant.selection.ts`. A subdomain is named in one word, by what its stores are about.
-- A subdomain imports its base and other domains' files; a base imports none of its subdomains, so no cycle forms. A store is imported from the file that holds it, never through the base.
-- A file of one store stays whole. A new store goes to the subdomain it serves, or opens one; the base takes it only when the frame reads it.
+- `{domain}/index.ts`, the base, holds what its subdomains share: the domain's query keys and entities, and the stores the app's frame reads on every page.
+- `{domain}/{subdomain}.ts` holds the stores of one concern and what only they read, their keys, constants and helpers: `plant/list.ts`, `plant/selection.ts`, never `plant/plant.list.ts`. A subdomain is named in one word, by what its stores are about.
+- `index.ts` is the base's own code, never a barrel as in the other layers: it re-exports nothing, and a subdomain or a part is imported from its file, `~/stores/plant/list`. Behind a barrel, what else a chunk carries depends on `sideEffects` in the app's `package.json`.
+- A subdomain imports its base, `./index`, and other domains' files; a base imports none of its subdomains, so no cycle forms.
+- A new store goes to the subdomain it serves, or opens one; the base takes it only when the frame reads it.
 - What one page reads from the address is that page's store, in its subdomain, not the shared route-params store every chunk carries.
+
+A file still too long after that, such as a form with many variants, is cut into parts. Parts load with their store, so this cut is for the reader, not for the chunks:
+
+- What needs no state goes to `services/<domain>/` first.
+- A part is `{subdomain}.{part}.ts` beside its subdomain's file, named by what it holds: `write.pest.ts` has the fields of a pest and what they send. The prefix tells it from a subdomain.
+- The stores stay in `write.ts`, which imports its parts, never the reverse. What declares a store of its own is a subdomain, not a part.
+- A base has no parts: what makes it too long goes to a subdomain.
+
+In a tiny app a domain is one flat file, `stores/<domain>.ts`.
 
 ### `uikit/`
 
@@ -268,8 +285,8 @@ pages/
 ## Import conventions
 
 - Cross-layer imports go through the alias: `~/uikit/Button`, `~/stores/garden`, `~/services/garden`.
-- Same-layer imports are relative: `../shared/messages`, `../GardenLinks`, `../Text`, `./router`.
-- Import through the folder's `index.ts`. Deep imports are for opt-in entry points: `~/uikit/RichTextEditor/loadable`, `~/uikit/Form/skeleton`, `~/services/api/api.mock`. A component's CSS module is never re-exported from `index.ts`: a component that takes another one's classes imports it by path, `../RichText/RichText.module.css`.
+- Same-layer imports are relative: `../shared/messages`, `../GardenLinks`, `../Text`, `../router`.
+- Import through the folder's `index.ts`. In `stores` it gives the base alone, and the rest is imported by file: `~/stores/garden/users`. Elsewhere deep imports are for opt-in entry points: `~/uikit/RichTextEditor/loadable`, `~/uikit/Form/skeleton`, `~/services/api/api.mock`. A component's CSS module is never re-exported from `index.ts`: a component that takes another one's classes imports it by path, `../RichText/RichText.module.css`.
 - Order inside a file: packages → `~/…` → relative → the CSS module last.
 
 ## Stories and tests
@@ -282,15 +299,16 @@ pages/
 ## Adding a feature
 
 1. `services/<domain>/`: types (`Raw*` and domain) and their schemas, service methods, adapters, mock routes + seed; export from `index.ts`.
-2. `stores/<domain>.ts`: state, queries, mutations, redirects.
+2. `stores/<domain>/`: state, queries, mutations, redirects.
 3. `uikit/`: new presentational pieces, if the kit lacks them.
 4. `blocks/<Name>/`: the feature UI over the store; translations into `services/intl/translations/*.json`.
-5. `stores/router.ts`: route; `pages/<Name>/`: page; register it in `index.tsx`.
+5. `stores/router/index.ts`: route; `pages/<Name>/`: page; register it in `index.tsx`.
 6. Stories for the block and page; specs for the adapter.
 
 ## When it grows
 
 - Keep layers flat. Cross-cutting code goes to `<layer>/shared/<domain>.ts`, not to nested feature folders.
+- The domains of `services` and `stores` take one form per layer: all folders or, in a tiny app, all flat files. When one outgrows its flat form, the whole layer moves to folders, never that one alone.
 - A sub-component becomes a block when it is a job of its own, a feature a screen shows by itself, not when a second consumer appears.
-- A domain service that outgrows one file splits into files beside it in its folder, not into sub-folders.
+- A domain service or a store that outgrows one file splits into files beside it in its folder, not into sub-folders.
 - When a layer stops fitting on one screen, the app has outgrown this structure and its layers need slicing by domain, which is out of scope here.
