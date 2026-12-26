@@ -41,8 +41,22 @@ Everything outside the open modal is inert, even a popover, a tooltip or a toast
 
 ## Escape and cancel
 
-- Chrome's close watcher honours `preventDefault()` on a dialog's `cancel` only while the page has user activation to spend: two Escapes are held, and the third closes the dialog anyway.
-- A dialog that must not close, such as one whose save is in flight, does not rely on `preventDefault()` alone: its owner keeps the open state, and the dialog opens itself again when it is closed against that state.
+- `preventDefault()` on a dialog's `cancel` does not hold it alone. After an Escape, or a Back on Android, with no press since, Chrome and Firefox send a `cancel` that is not `cancelable` and close the dialog: in some versions at the second in a row, in others later. Safari never does.
+- They close a group: a dialog opened with no press before it, such as a question that the first Escape asks, goes together with the form under it.
+- A dialog that must not close, such as one whose save is in flight, takes its `open` off and puts it back inside that event. The browser lets go of it and takes it up anew: it keeps its place and focus, and there is no `close`.
+
+  ```js
+  dialog.addEventListener('cancel', (event) => {
+    if (event.cancelable) {
+      event.preventDefault()
+    } else {
+      dialog.open = false
+      dialog.open = true
+    }
+  })
+  ```
+
+- Not `close()` and `showModal()` instead: the dialog comes back over those above it and takes focus from them.
 
 ## Leaving
 
