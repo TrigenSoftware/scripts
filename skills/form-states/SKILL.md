@@ -81,7 +81,7 @@ The form says what it waits for in a live region of its own: "Saving…", "Signi
 - **A new password's unmet rules** mark themselves in the field's checklist of rules, with `aria-invalid` on the field and no message under it.
 - **A refusal of one field's value,** which only the server knows, such as a name already taken, is that field's error: its message, its `aria-invalid`, gone as the field changes or is checked again.
 - **A refusal no single field owns,** such as a wrong email or password, a limit or a failure, is the form's: it stands under the form's actions, where the retry is, and marks no field.
-- **A refusal repeated is a new alert:** key the alert on the attempt, so it mounts again and is announced again.
+- **A refusal repeated in the same words** is announced again: take the words out as the form is sent, bring them back no sooner than 200 ms later, and key them on the attempt, so they come in new nodes. Safari passes over the same words that come back at once.
 - **After a failed submit,** focus goes to the first invalid field.
 
 ## Files

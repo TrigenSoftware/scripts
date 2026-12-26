@@ -60,7 +60,7 @@ In this order of preference:
 
 ## Presses and focus
 
-- **A double press.** The second press of a double press counts only on the control that took the first, whatever moved under it: a dialog that closed, a page that changed, a bar that came. Guard it once, at the app's root, by `event.detail` on `mousedown`, `click` and `dblclick`.
+- **A double press.** The second press of a double press counts only on the control that took the first, whatever moved under it: a dialog that closed, a page that changed, a bar that came. Guard it once, at the app's root, on `mousedown`, `click` and `dblclick`: the second press is the one within 500 ms and 20 px of the first. Not the one whose `event.detail` is 2, as an iPhone counts both taps 1.
 - **Focus sent far.** A press that sends focus to what can stand far from it, such as a heading or a list's last row, keeps the reader's place under a pointer: `element.focus({ preventScroll: event.detail > 0 })`. A keyboard's press follows focus.
 - **What sticks at the page's end** declares its height in the root's `scroll-padding`, so an element scrolled into view by focus stops clear of it.
 
