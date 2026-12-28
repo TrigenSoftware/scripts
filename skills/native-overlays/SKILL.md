@@ -96,5 +96,5 @@ A sheet opened from a control that only a narrow layout shows closes when the wi
 ## Tooltips
 
 - A tooltip names nothing. The control is named by its own `aria-label`, and the tooltip shows the same words to a pointer, hidden from assistive technology.
-- It shows after a short beat on hover, and at once on keyboard focus. A press, a key, a scroll or a resize hides it.
+- It shows after a short beat on hover, and at once on keyboard focus. A press or a key hides it. A scroll or a resize does not: it follows the control by its CSS anchor.
 - Escape hides the tooltip alone: its keydown is consumed, so a dialog under it stays open.
