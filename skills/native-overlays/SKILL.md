@@ -91,7 +91,7 @@ A sheet opened from a control that only a narrow layout shows closes when the wi
 ## A menu's keyboard
 
 - Enter, Space or Down opens a menu on its first item; Up opens it on its last.
-- A menu whose items are all radio items opens on the checked one, as MUI's selected menu and React Aria do. A mixed menu opens on its first item.
+- A menu of choices alone, radio items or checkbox items, opens on the first that is chosen, as MUI's selected menu and React Aria do. One with an action among them opens on its first item.
 
 ## Tooltips
 
